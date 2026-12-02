@@ -360,6 +360,15 @@ Alınan kararlar:
 Bir de yanlış anlama düzeltildi: "konum kutucuğa yazılınca kişisel veri sayılmaz" doğru değil.
 Belirleyici olan verinin kaynağı değil, bir kişiye bağlanıp bağlanamayacağı.
 
+Ardından Fatih bir karar daha verdi: **GPS ("Konumumu kullan") tamamen kaldırılsın.** Konum
+sadece arama listesinden seçilerek belirlenecek. İki faydası var: yazım hatası yüzünden yanlış yer
+seçilemez ve cihazın gerçek konumu hiç kullanılmaz. Kod zaten serbest metni hiçbir zaman konum olarak
+kullanmıyordu (sadece öneri listesi dolduruluyordu). Butonun yanında tarayıcıya da
+`Permissions-Policy: geolocation=()` başlığıyla konum izni tamamen yasaklandı. Böylece ileride
+yanlışlıkla konum isteyen bir kod yazılsa bile tarayıcı reddeder. Bunu bir E2E testi kontrol ediyor.
+
+Bu belgeleri güncellerken yarım kalmış bir commit push'landı [S-28].
+
 **Ders:** Gizlilik, "ne kadar az veri toplarsam o kadar az risk taşırım" ilkesiyle başlar. Önce
 "bu veriye bu hassasiyette gerçekten ihtiyacım var mı?" diye sor.
 

@@ -17,7 +17,7 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 | [Araçlar ve build](#araçlar-ve-build)         | S-11, S-12, S-16, S-17, S-18       |
 | [Test](#test)                                 | S-07, S-08, S-19, S-20, S-21, S-27 |
 | [Çalışma zamanı](#çalışma-zamanı)             | S-14, S-15                         |
-| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25, S-26       |
+| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25, S-26, S-28 |
 
 ---
 
@@ -443,3 +443,28 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 - **Kendin dene:** `supabase/migrations/0001_init.sql` içinden
   `alter table public.ratings enable row level security;` satırını sil ve `pnpm db:test` çalıştır
   (yerelde PostgreSQL gerekir).
+
+### S-28 — Betik yarıda kırıldı ama commit yine yapıldı
+
+- **Belirti:** Üç belgeyi güncelleyen bir Python betiği hata verdi:
+  ```
+  Traceback (most recent call last):
+    File "<stdin>", line 6, in <module>
+  AssertionError
+  ```
+  Ardından gelen `git commit` ve `git push` yine çalıştı. Commit'te üç dosya yerine sadece biri vardı.
+- **Kök neden:** İki ayrı sorun üst üste bindi.
+  1. Betik dosyaları **sırayla** düzenleyip yazıyordu. İlk dosya yazıldıktan sonra ikincisinin
+     kontrolü (`assert`) başarısız oldu, yani iş yarım kaldı. Kontrol başarısız olmuştu çünkü
+     Prettier tablo sütunlarındaki boşlukları değiştirmişti ve aranan metin artık birebir
+     eşleşmiyordu.
+  2. Komutlar **ayrı satırlarda** yazılmıştı. Kabuk (bash), bir satır hata verse bile sonraki
+     satırı çalıştırır. `&&` ile bağlanmış olsalardı ya da `set -e` olsaydı zincir dururdu.
+- **Çözüm:** Eksik kısımlar ayrı bir commit ile tamamlandı. Push edilmiş geçmiş yeniden yazılmadı.
+  Düzeltme betiği önce **bütün** kontrolleri yapıyor, ancak hepsi geçerse dosyalara yazıyor. Tablo
+  satırları sabit metinle değil, boşluk farkına dayanıklı bir desenle (regex) bulunuyor. Kabuk
+  komutları `set -e` ile çalışıyor.
+- **Ders:** Çok adımlı bir değişiklikte "hepsi ya da hiçbiri" kuralı: önce doğrula, sonra yaz.
+  Kabukta hata sonrası durmayan bir zincir, yarım işi sessizce kalıcı hale getirir.
+- **Kendin dene:** `false` ve `echo devam` komutlarını ayrı satırlara yazıp çalıştır, sonra aynısını
+  başa `set -e` ekleyerek dene.
