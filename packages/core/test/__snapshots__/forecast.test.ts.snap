@@ -1,0 +1,22 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`forecastSunset (end-to-end on recorded data) > produces a complete, explainable forecast for Istanbul 1`] = `
+{
+  "label": "dull",
+  "reasons": [
+    {
+      "code": "raining",
+      "effect": "negative",
+    },
+    {
+      "code": "light_path_partly_blocked",
+      "effect": "negative",
+    },
+    {
+      "code": "canvas_heavy",
+      "effect": "negative",
+    },
+  ],
+  "score": 17,
+}
+`;
