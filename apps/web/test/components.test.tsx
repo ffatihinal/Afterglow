@@ -122,6 +122,28 @@ describe('LocationSearch', () => {
     });
   });
 
+  it('never uses typed text as a location: Enter without picking does nothing', async () => {
+    vi.spyOn(await import('@/lib/geocode'), 'searchPlaces').mockResolvedValue(places);
+    const onSelect = vi.fn();
+    render(<LocationSearch t={messages.en} lang="en" onSelect={onSelect} />);
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: 'Kadikoyy' } }); // typo
+    fireEvent.keyDown(input, { key: 'Enter' }); // before results arrive
+    await waitFor(() => {
+      expect(screen.getAllByRole('option')).toHaveLength(2);
+    });
+    fireEvent.keyDown(input, { key: 'Enter' }); // results shown, nothing highlighted
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('offers no GPS / "use my location" control and explains how to choose', () => {
+    render(<LocationSearch t={messages.en} lang="en" onSelect={vi.fn()} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    const input = screen.getByRole('combobox');
+    const hint = document.getElementById(input.getAttribute('aria-describedby') ?? '');
+    expect(hint?.textContent).toBe(messages.en.searchHint);
+  });
+
   it('closes the list on Escape', async () => {
     vi.spyOn(await import('@/lib/geocode'), 'searchPlaces').mockResolvedValue(places);
     render(<LocationSearch t={messages.en} lang="en" onSelect={vi.fn()} />);

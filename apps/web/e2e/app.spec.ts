@@ -167,4 +167,6 @@ test('sets security headers including CSP', async ({ request }) => {
   expect(h['content-security-policy']).toContain("object-src 'none'");
   expect(h['x-content-type-options']).toBe('nosniff');
   expect(h['x-frame-options']).toBe('DENY');
+  // GPS is not used at all (privacy): the browser must refuse geolocation even if code asked.
+  expect(h['permissions-policy']).toContain('geolocation=()');
 });

@@ -8,8 +8,7 @@ export interface Messages {
   tagline: string;
   searchPlaceholder: string;
   searchLabel: string;
-  useMyLocation: string;
-  locating: string;
+  searchHint: string;
   today: string;
   tomorrow: string;
   sunsetAt: (time: string) => string;
@@ -46,8 +45,7 @@ export const messages: Record<Lang, Messages> = {
     tagline: 'Is tonight’s sunset worth watching?',
     searchPlaceholder: 'Search a city or neighbourhood…',
     searchLabel: 'Search location',
-    useMyLocation: 'Use my location',
-    locating: 'Locating…',
+    searchHint: 'Type at least 2 letters, then pick a place from the list.',
     today: 'Today',
     tomorrow: 'Tomorrow',
     sunsetAt: (t) => `Sunset ${t}`,
@@ -117,8 +115,7 @@ export const messages: Record<Lang, Messages> = {
     tagline: 'Bu akşamki gün batımı izlemeye değer mi?',
     searchPlaceholder: 'Şehir veya mahalle ara…',
     searchLabel: 'Konum ara',
-    useMyLocation: 'Konumumu kullan',
-    locating: 'Konum alınıyor…',
+    searchHint: 'En az 2 harf yaz, sonra listeden bir yer seç.',
     today: 'Bugün',
     tomorrow: 'Yarın',
     sunsetAt: (t) => `Gün batımı ${t}`,

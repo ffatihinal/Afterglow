@@ -17,8 +17,8 @@ export function LocationSearch({ t, lang, onSelect }: Props) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [empty, setEmpty] = useState(false);
-  const [locating, setLocating] = useState(false);
   const listId = useId();
+  const hintId = useId();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const controller = useRef<AbortController | undefined>(undefined);
 
@@ -50,32 +50,13 @@ export function LocationSearch({ t, lang, onSelect }: Props) {
     };
   }, [query, lang]);
 
+  // Selection-only by design: typed text is never used as a location. A forecast loads only
+  // when the user picks a geocoded result, so typos cannot produce a wrong place.
   const choose = (p: Place) => {
     setQuery('');
     setResults([]);
     setOpen(false);
     onSelect(p);
-  };
-
-  const locate = () => {
-    if (!('geolocation' in navigator)) return;
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocating(false);
-        onSelect({
-          name: '📍',
-          detail: '',
-          lat: Math.round(pos.coords.latitude * 100) / 100,
-          lon: Math.round(pos.coords.longitude * 100) / 100,
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        });
-      },
-      () => {
-        setLocating(false);
-      },
-      { timeout: 10_000, maximumAge: 600_000 },
-    );
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -105,6 +86,7 @@ export function LocationSearch({ t, lang, onSelect }: Props) {
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
+          aria-describedby={hintId}
           placeholder={t.searchPlaceholder}
           value={query}
           autoComplete="off"
@@ -121,10 +103,10 @@ export function LocationSearch({ t, lang, onSelect }: Props) {
             }, 150);
           }}
         />
-        <button type="button" className="ghost" onClick={locate} disabled={locating}>
-          {locating ? t.locating : `📍 ${t.useMyLocation}`}
-        </button>
       </div>
+      <p id={hintId} className="search-hint">
+        {t.searchHint}
+      </p>
       {open && (
         <ul id={listId} role="listbox" className="suggestions">
           {results.map((p, i) => (
