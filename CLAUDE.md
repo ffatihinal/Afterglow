@@ -32,7 +32,15 @@ existing behaviour.
 ## Roadmap status
 
 - [x] Phase 0 scaffold, Phase 1 core engine + backtest + docs
-- [ ] Phase 2 web MVP (Next.js): score card, map ray, 7-day view, TR/EN, a11y, E2E, rating UI
+- [x] Phase 2 web MVP (Next.js): score card, map ray, 7-day view, TR/EN, a11y, E2E
+- [ ] Rating UI ("how was it? 1–5") needs the Phase 3 database; it feeds Phase 4 calibration
 - [ ] Phase 3 notifications (Web Push, ICS) — security review first (Opus)
 - [ ] Phase 4 calibration (Opus)
 - [ ] Phase 5 viewpoints / horizon (Opus)
+
+## Open questions for the calibration phase (Opus)
+
+- In the 30-day Istanbul backtest (Nov 2026) the mean score was 26 and the maximum 70; no day
+  reached `spectacular` (>= 75). Autumn Istanbul is cloudy, so this may be correct, but the label
+  thresholds (25/50/75) might be too strict. Do NOT tune by hand: decide with real ratings.
+- `CSP script-src 'unsafe-inline'` (ADR 0005): evaluate nonces during the Phase 3 security review.
