@@ -403,6 +403,12 @@ Diğer sorunlar: test aracının mock'ları dosyanın başına taşıması [S-29
 rağmen geçmesi [S-30], 204 yanıtının gövdesi [S-33]. Bir de S-28'in dersi işe yaradı: format
 kontrolü başarısız olunca `set -e` commit'i durdurdu.
 
+Son adımda kod **gerçek Supabase projesine** karşı denendi. İlk denemede yanlış tür anahtar
+girildiği anlaşıldı [S-34]. Doğru anahtarla 7 entegrasyon testinin 7'si geçti: konum veritabanında
+gerçekten ~10 km'ye yuvarlanıyor (41.0789 → 41.1), "bildirim kapma" günde bir kez başarılı oluyor,
+günde bir puan kuralı işliyor. Test kendi oluşturduğu her şeyi sildi; geride veri kalmadığı ayrıca
+kontrol edildi.
+
 **Ders:** Güvenlik özellikleri "çalışıyor" diye değil, "kapatınca test kırılıyor" diye kabul edilir.
 
 ---

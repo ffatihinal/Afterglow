@@ -20,6 +20,9 @@ coverage gate, CI must stay green. Run `pnpm check` before every commit.
 - The original approved plan lives in `docs/proje-plani.md`; record deviations in its last table.
 - Remote is `https://github.com/ffatihinal/Afterglow.git` (note the capital A).
 - Node fetch needs `NODE_USE_ENV_PROXY=1` in the cloud sandbox.
+- Supabase secret key is injected by the sandbox network proxy for `rxfmakkohefwwbtqkszr.supabase.co`
+  (apikey header); code that needs a key variable gets the placeholder `proxy-injected`.
+  Integration test: `DB_IT_URL=https://rxfmakkohefwwbtqkszr.supabase.co NODE_USE_ENV_PROXY=1 pnpm --filter @afterglow/web test:integration`.
 
 ## Model switch reminders (IMPORTANT)
 
@@ -43,7 +46,10 @@ existing behaviour.
 - [x] Phase 0 scaffold, Phase 1 core engine + backtest + docs
 - [x] Phase 2 web MVP (Next.js): score card, map ray, 7-day view, TR/EN, a11y, E2E
 - [ ] Rating UI ("how was it? 1–5") needs the Phase 3 database; it feeds Phase 4 calibration
-- [ ] Phase 3 notifications (Web Push, ICS): threat model + ADR 0006 drafted on `feat/notifications`; implementation next
+- [ ] Phase 3 notifications (Web Push, ICS) on `feat/notifications`: threat model, ADR 0006, schema
+      (migrations 0001–0002, applied to Supabase), API routes and data layer done and verified against
+      the real project (`test:integration`). Next: cron + web push + ICS + subscribe/rating UI, privacy page.
+      Later: CI job running the integration test against a PostgREST service container.
 - [ ] Phase 4 calibration (Opus)
 - [ ] Phase 5 viewpoints / horizon (Opus)
 

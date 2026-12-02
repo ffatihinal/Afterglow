@@ -12,7 +12,7 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 
 | Kategori                                      | Kayıtlar                                             |
 | --------------------------------------------- | ---------------------------------------------------- |
-| [Ortam ve altyapı](#ortam-ve-altyapı)         | S-01, S-02, S-03, S-04, S-10, S-31                   |
+| [Ortam ve altyapı](#ortam-ve-altyapı)         | S-01, S-02, S-03, S-04, S-10, S-31, S-34             |
 | [Veri ve alan bilgisi](#veri-ve-alan-bilgisi) | S-05, S-06, S-09, S-22                               |
 | [Araçlar ve build](#araçlar-ve-build)         | S-11, S-12, S-16, S-17, S-18                         |
 | [Test](#test)                                 | S-07, S-08, S-19, S-20, S-21, S-27, S-29, S-30, S-33 |
@@ -541,3 +541,26 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
   yok") yanıtının gövdesi olamaz, boş metin bile. Gövde `null` olmalı.
 - **Çözüm:** Sahte `fetch`, gövde yoksa `null` veriyor.
 - **Ders:** "Boş" ile "yok" farklıdır (S-05'teki `null` ve `0` farkına benzer).
+
+### S-34 — Doğru anahtar sanılan yanlış anahtar
+
+- **Belirti:** Gerçek Supabase'e karşı entegrasyon testi 7 testin 7'sinde de başarısız oldu:
+  ```
+  DbError: database request failed (401)
+  ```
+  Ham yanıt:
+  ```
+  {"code":"42501","hint":"Grant the required privileges to the current role with:
+   GRANT SELECT ON public.subscriptions TO anon;","message":"permission denied for table subscriptions"}
+  ```
+- **Kök neden:** Hata mesajı rolü söylüyordu: istek **`anon`** rolüyle çalışmıştı. Anahtar geçersiz
+  olsaydı "Invalid API key" denirdi; yani anahtar geçerliydi ama yanlış türdeydi. Supabase'te aynı
+  sayfada iki anahtar var: tarayıcı için **publishable**, sunucu için **secret**. Forma publishable
+  anahtar girilmişti.
+- **Çözüm:** Form tekrar açıldı ve secret key girildi. Aynı istek `200` döndü, testlerin 7'si de geçti.
+- **Yan fayda:** Hata, güvenlik tasarımımızın gerçek projede çalıştığını kanıtladı. Tarayıcı rolüyle
+  gelen istek tabloya dokunamadı. Supabase'in kendi önerisi ("GRANT SELECT … TO anon") tam olarak
+  bizim **yapmamamız** gereken şey.
+- **Ders:** Hata mesajındaki ayrıntıları (rol adı, hata kodu) oku. "401" tek başına "yetkisiz" der,
+  `role: anon` ise **neden** yetkisiz olduğunu söyler. Bir de: araçların önerdiği düzeltmeyi
+  körü körüne uygulama; burada önerilen düzeltme güvenlik açığı açardı.
