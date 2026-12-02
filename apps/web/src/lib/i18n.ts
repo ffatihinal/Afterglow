@@ -39,6 +39,30 @@ export interface Messages {
   mapHighCloud: string;
   pushTitle: string;
   pushBody: (score: number, label: string, time: string) => string;
+  notifyTitle: string;
+  notifyIntro: (place: string) => string;
+  notifyHourLabel: string;
+  notifyThresholdLabel: string;
+  thresholdOptions: Record<'40' | '60' | '75', string>;
+  consentText: string;
+  privacyLink: string;
+  notifyButton: string;
+  notifyWorking: string;
+  notifyOn: (place: string, hour: string, threshold: number) => string;
+  addToCalendar: string;
+  calendarHint: string;
+  turnOff: string;
+  moveHere: (place: string) => string;
+  notifyErrors: Record<
+    'denied' | 'not_configured' | 'rate_limited' | 'capacity' | 'failed',
+    string
+  >;
+  needsInstall: string;
+  unsupported: string;
+  rateQuestion: string;
+  rateOption: (n: number) => string;
+  rateThanks: string;
+  rateAlready: string;
 }
 
 export const messages: Record<Lang, Messages> = {
@@ -113,6 +137,41 @@ export const messages: Record<Lang, Messages> = {
     mapHighCloud: 'high cloud',
     pushTitle: '🌅 A sunset worth watching tonight',
     pushBody: (score, label, time) => `${label} (${score}/100) · Sunset ${time}`,
+    notifyTitle: 'Notify me',
+    notifyIntro: (place) =>
+      `Every day at the hour you choose, you get a notification if tonight's sunset in ${place} looks good.`,
+    notifyHourLabel: 'Notify me at',
+    notifyThresholdLabel: 'Only when the score is',
+    thresholdOptions: {
+      '40': 'Fair or better (40+)',
+      '60': 'Good or better (60+)',
+      '75': 'Only spectacular (75+)',
+    },
+    consentText:
+      'I agree that an approximate location (~10 km) is stored so that alerts can be sent. I can turn alerts off at any time, which deletes it.',
+    privacyLink: 'Privacy',
+    notifyButton: 'Turn on alerts',
+    notifyWorking: 'Turning on…',
+    notifyOn: (place, hour, threshold) =>
+      `Alerts are on for ${place}: every day at ${hour}, when the score is ${threshold}+.`,
+    addToCalendar: 'Add good evenings to my calendar',
+    calendarHint: 'Your calendar app may take a few hours to refresh.',
+    turnOff: 'Turn off alerts',
+    moveHere: (place) => `Use ${place} for alerts instead`,
+    notifyErrors: {
+      denied: 'The browser blocked notifications. You can allow them in the site settings.',
+      not_configured: 'Alerts are not enabled on this site yet.',
+      rate_limited: 'Too many attempts. Please try again later.',
+      capacity: 'New alerts cannot be accepted right now.',
+      failed: 'Something went wrong. Please try again.',
+    },
+    needsInstall:
+      'On iPhone and iPad, alerts work only from the Home Screen app: tap Share, then “Add to Home Screen”, and open Afterglow from there.',
+    unsupported: 'This browser does not support web notifications.',
+    rateQuestion: 'How was the sunset?',
+    rateOption: (n) => `${n} out of 5`,
+    rateThanks: 'Thank you! Your rating helps make the forecast better.',
+    rateAlready: 'You already rated this evening.',
   },
   tr: {
     appName: 'Afterglow',
@@ -185,6 +244,41 @@ export const messages: Record<Lang, Messages> = {
     mapHighCloud: 'yüksek bulut',
     pushTitle: '🌅 Bu akşam izlemeye değer bir gün batımı',
     pushBody: (score, label, time) => `${label} (${score}/100) · Gün batımı ${time}`,
+    notifyTitle: 'Bana haber ver',
+    notifyIntro: (place) =>
+      `Her gün seçtiğin saatte, ${place} için bu akşamki gün batımı güzel görünüyorsa bildirim gelir.`,
+    notifyHourLabel: 'Bildirim saati',
+    notifyThresholdLabel: 'Sadece skor şu kadarsa',
+    thresholdOptions: {
+      '40': 'Fena değil ve üstü (40+)',
+      '60': 'İyi ve üstü (60+)',
+      '75': 'Sadece muhteşem (75+)',
+    },
+    consentText:
+      'Bildirim gönderilebilmesi için yaklaşık konumumun (~10 km) saklanmasını kabul ediyorum. Bildirimleri istediğim an kapatabilirim; kapatınca silinir.',
+    privacyLink: 'Gizlilik',
+    notifyButton: 'Bildirimleri aç',
+    notifyWorking: 'Açılıyor…',
+    notifyOn: (place, hour, threshold) =>
+      `${place} için bildirimler açık: her gün saat ${hour}'de, skor ${threshold}+ ise.`,
+    addToCalendar: 'Güzel akşamları takvimime ekle',
+    calendarHint: 'Takvim uygulamanın güncellenmesi birkaç saat sürebilir.',
+    turnOff: 'Bildirimleri kapat',
+    moveHere: (place) => `Bildirimler için ${place} kullanılsın`,
+    notifyErrors: {
+      denied: 'Tarayıcı bildirimleri engelledi. Site ayarlarından izin verebilirsin.',
+      not_configured: 'Bildirimler bu sitede henüz etkin değil.',
+      rate_limited: 'Çok fazla deneme yapıldı. Biraz sonra tekrar dene.',
+      capacity: 'Şu an yeni bildirim kaydı alınamıyor.',
+      failed: 'Bir şeyler ters gitti. Tekrar dene.',
+    },
+    needsInstall:
+      'iPhone ve iPad’de bildirimler sadece ana ekrandaki uygulamadan çalışır: Paylaş’a dokun, “Ana Ekrana Ekle”yi seç ve Afterglow’u oradan aç.',
+    unsupported: 'Bu tarayıcı web bildirimlerini desteklemiyor.',
+    rateQuestion: 'Gün batımı nasıldı?',
+    rateOption: (n) => `5 üzerinden ${n}`,
+    rateThanks: 'Teşekkürler! Puanın tahminleri iyileştirmemize yardım ediyor.',
+    rateAlready: 'Bu akşamı zaten puanladın.',
   },
 };
 

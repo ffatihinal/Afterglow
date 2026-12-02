@@ -2,9 +2,13 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { LocationSearch } from '@/components/LocationSearch';
+import { NotifyPanel } from '@/components/NotifyPanel';
+import { RatingPrompt } from '@/components/RatingPrompt';
 import { ScoreCard } from '@/components/ScoreCard';
 import { WeekStrip } from '@/components/WeekStrip';
+import type { StoredSub } from '@/lib/push-client';
 import { addDays, todayIn, weekFrom } from '@/lib/dates';
 import { DEFAULT_PLACE, type Place } from '@/lib/geocode';
 import { detectLang, LANGS, messages, type Lang } from '@/lib/i18n';
@@ -19,6 +23,7 @@ export default function Home() {
   const [place, setPlace] = useState<Place>(DEFAULT_PLACE);
   const [selected, setSelected] = useState<string | undefined>(undefined);
   const [reload, setReload] = useState(0);
+  const [sub, setSub] = useState<StoredSub | undefined>(undefined);
 
   // Restore preferences after hydration (reading storage during render would mismatch SSR).
   useEffect(() => {
@@ -101,6 +106,9 @@ export default function Home() {
               placeName={place.name}
               dayLabel={dayLabel}
             />
+            {sub && (date === today || date === addDays(today, -1)) && (
+              <RatingPrompt t={t} sub={sub} date={date} sunsetIso={forecast.data.sunsetIso} />
+            )}
             <SunsetMap
               t={t}
               lat={place.lat}
@@ -122,7 +130,11 @@ export default function Home() {
         onSelect={setSelected}
       />
 
-      <footer className="foot">{t.footerData}</footer>
+      <NotifyPanel t={t} lang={lang} place={place} onSubscriptionChange={setSub} />
+
+      <footer className="foot">
+        {t.footerData} · <Link href="/privacy">{t.privacyLink}</Link>
+      </footer>
     </main>
   );
 }

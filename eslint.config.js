@@ -49,4 +49,28 @@ export default tseslint.config(
     files: ['eslint.config.js'],
     ...tseslint.configs.disableTypeChecked,
   },
+  {
+    // Small Node scripts (.mjs) outside any TS project: core rules + Node globals.
+    files: ['**/scripts/**/*.mjs'],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      ...tseslint.configs.disableTypeChecked.languageOptions,
+      globals: { process: 'readonly', console: 'readonly', URL: 'readonly' },
+    },
+    // Same trap as languageOptions: spread, or the typed rules stay switched on.
+    rules: { ...tseslint.configs.disableTypeChecked.rules, 'no-console': 'off' },
+  },
+  {
+    // The service worker is plain browser JavaScript served as-is (not part of a TS project):
+    // lint it with the core rules and the service-worker globals it actually uses.
+    files: ['**/public/**/*.js'],
+    ...tseslint.configs.disableTypeChecked,
+    // Spread disableTypeChecked's own languageOptions (which turn the TS project off);
+    // a plain `languageOptions: {…}` would replace them, not merge.
+    languageOptions: {
+      ...tseslint.configs.disableTypeChecked.languageOptions,
+      sourceType: 'script',
+      globals: { self: 'readonly', URL: 'readonly' },
+    },
+  },
 );

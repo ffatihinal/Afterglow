@@ -57,6 +57,8 @@ jobs:
         run: pnpm --filter @afterglow/web exec playwright install --with-deps chromium
       - name: Build and run end-to-end tests (network is mocked, so no live APIs are used)
         run: pnpm e2e
+      - name: No server-only code or secret names in the browser bundle (threat model T11)
+        run: node apps/web/scripts/check-client-bundle.mjs
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4

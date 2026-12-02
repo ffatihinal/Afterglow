@@ -12,7 +12,8 @@
     "test": "vitest run --exclude 'test/integration/**'",
     "test:integration": "vitest run test/integration",
     "test:coverage": "vitest run --coverage --exclude 'test/integration/**'",
-    "e2e": "next build && playwright test"
+    "e2e": "next build && playwright test",
+    "check:bundle": "node scripts/check-client-bundle.mjs"
   },
   "dependencies": {
     "@afterglow/core": "workspace:*",

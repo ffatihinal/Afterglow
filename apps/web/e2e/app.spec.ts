@@ -81,7 +81,7 @@ test('shows the score, reasons, factors, map and a 7-day strip', async ({ page }
   await mockNetwork(page);
   await page.goto('/');
   await expect(page.locator('.score-number')).toHaveText('82');
-  await expect(page.getByText('Spectacular')).toBeVisible();
+  await expect(page.locator('.score-label')).toHaveText('Spectacular');
   await expect(page.getByText('The western horizon is clear', { exact: false })).toBeVisible();
   await expect(page.getByRole('meter')).toHaveCount(5);
   await expect(page.locator('.maplibregl-canvas')).toHaveCount(1);
@@ -92,10 +92,10 @@ test('language switch translates the page and is remembered after reload', async
   await mockNetwork(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'TR' }).click();
-  await expect(page.getByText('Muhteşem')).toBeVisible();
+  await expect(page.locator('.score-label')).toHaveText('Muhteşem');
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
   await page.reload();
-  await expect(page.getByText('Muhteşem')).toBeVisible();
+  await expect(page.locator('.score-label')).toHaveText('Muhteşem');
 });
 
 test('searching a place and choosing it reloads the forecast for those coordinates', async ({
@@ -139,7 +139,7 @@ test('is fully usable by keyboard: search, arrows, enter', async ({ page }) => {
   await mockNetwork(page);
   await page.goto('/');
   await expect(page.locator('.score-number')).toBeVisible();
-  await page.getByRole('combobox').focus();
+  await page.getByRole('combobox', { name: 'Search location' }).focus();
   await page.keyboard.type('Kadı');
   await expect(page.getByRole('option').first()).toBeVisible();
   await page.keyboard.press('ArrowDown');
@@ -169,4 +169,53 @@ test('sets security headers including CSP', async ({ request }) => {
   expect(h['x-frame-options']).toBe('DENY');
   // GPS is not used at all (privacy): the browser must refuse geolocation even if code asked.
   expect(h['permissions-policy']).toContain('geolocation=()');
+});
+
+test('alerts panel: consent is required and the privacy notice is one click away', async ({
+  page,
+}) => {
+  await mockNetwork(page);
+  await page.goto('/');
+  const panel = page.getByRole('region', { name: /Notify me/ });
+  await expect(panel).toBeVisible();
+  const turnOn = panel.getByRole('button', { name: 'Turn on alerts' });
+  await expect(turnOn).toBeDisabled();
+  await panel.getByRole('checkbox').check();
+  await expect(turnOn).toBeEnabled();
+  await panel.getByRole('link', { name: 'Privacy' }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.getByRole('heading', { name: 'Gizlilik', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Privacy', level: 1 })).toBeVisible();
+});
+
+test('privacy page has no serious or critical accessibility violations', async ({ page }) => {
+  await page.goto('/privacy');
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(bad.map((v) => `${v.id}: ${v.nodes.length} node(s) — ${v.help}`)).toEqual([]);
+});
+
+test('PWA files are served: manifest, icons and the service worker', async ({ request }) => {
+  const manifest = await request.get('/manifest.webmanifest');
+  expect(manifest.ok()).toBe(true);
+  const m = (await manifest.json()) as { icons: { src: string }[]; display: string };
+  expect(m.display).toBe('standalone');
+  for (const icon of m.icons) {
+    const res = await request.get(icon.src);
+    expect(res.headers()['content-type']).toBe('image/png');
+  }
+  const sw = await request.get('/sw.js');
+  expect(sw.headers()['content-type']).toContain('javascript');
+  expect(await sw.text()).toContain("addEventListener('push'");
+});
+
+test('Phase 3 API routes answer 503 (not 500) when the server is not configured', async ({
+  request,
+}) => {
+  // The E2E server runs without Supabase/VAPID secrets: features must degrade, not crash.
+  expect((await request.get('/api/push/public-key')).status()).toBe(503);
+  expect((await request.post('/api/cron')).status()).toBe(503);
+  expect((await request.get('/api/subscriptions')).status()).toBe(503);
 });

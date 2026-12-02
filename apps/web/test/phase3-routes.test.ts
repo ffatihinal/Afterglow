@@ -20,8 +20,11 @@ vi.mock('@afterglow/core', async () => ({
   forecastSunset,
 }));
 vi.mock('web-push', async () => {
-  const actual = await vi.importActual<typeof import('web-push')>('web-push');
-  return { ...actual, default: { ...actual, sendNotification } };
+  // web-push is CommonJS: at runtime its functions also live on `default`, which the
+  // published types do not declare. Keep them all, replace only sending.
+  type WebPush = typeof import('web-push');
+  const actual = await vi.importActual<WebPush & { default: WebPush }>('web-push');
+  return { ...actual, default: { ...actual.default, sendNotification } };
 });
 
 const cron = await import('@/app/api/cron/route');

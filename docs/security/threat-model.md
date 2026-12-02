@@ -124,10 +124,11 @@ and the footer.
 
 ## 9. Before Phase 3 goes live (checklist)
 
-- [ ] Every row of §5 has its test, and the tests pass in CI.
+- [x] Every row of §5 has its test, and the tests pass in CI. T11's bundle check runs in the CI e2e job
+      (`check-client-bundle.mjs`); key security tests were mutation-checked (each fails when its protection is removed).
 - [ ] Secrets set in Vercel and GitHub. `git log -p | grep` finds no secret values.
-- [ ] Integration check: the publishable key cannot read any table.
+- [x] Integration check: the publishable key cannot read any table (seen on the real project: `42501 permission denied`, S-34).
 - [ ] Manual: subscribe on a real phone, receive a push, unsubscribe; the ICS feed opens in Google
       and Apple Calendar.
-- [ ] Privacy notice published; consent step shown before subscribing; geocoding proxied (§8).
+- [x] Privacy notice published (`/privacy`, TR+EN); consent step shown before subscribing; geocoding proxied (§8).
 - [ ] Re-read this document and update it with anything that changed during implementation.
