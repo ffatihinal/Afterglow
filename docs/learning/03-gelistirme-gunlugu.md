@@ -413,6 +413,30 @@ kontrol edildi.
 
 ---
 
+## Oturum 7 — 2 Aralık 2026: saatlik bildirim, takvim, push
+
+Sırayla:
+
+1. **Takvim dosyası (ICS) yazıcısı:** Takvim uygulamalarının katı olduğu iki kural (özel karakterleri
+   kaçırma ve 75 baytta satır katlama) property testleriyle doğrulandı.
+2. **Saatlik bildirim çalışması:** Her abonenin kendi saat dilimindeki saati ve tarihi hesaplanıyor.
+   Aynı ~10 km alandaki aboneler tek bir hava tahminini paylaşıyor. Bildirim önce "alınıyor", sonra
+   gönderiliyor: hata olursa o günün bildirimi kaybolabilir ama **asla iki kez gitmez**.
+   Property testi "zaman geri giderse" hatasını buldu [S-35].
+3. **Uç noktalar:** Saatlik tetikleyici (`/api/cron`, gizli anahtarla), özel takvim bağlantısı ve
+   tarayıcının abone olmak için ihtiyaç duyduğu açık anahtar.
+4. **GitHub Actions zamanlayıcısı:** Her saat başı +5 dakikada tetikleyiciyi çağırıyor. Site
+   yayına girene kadar kapalı.
+
+Bu turda çıkan diğer sorunlar: kabuğun bir hatada durmaması [S-36], kod ile testin aynı yerde aynı
+hatayı yapması [S-37], kilit dosyasının commit'e girmemesi [S-38]. Üçü de bir **kontrol adımı**
+sayesinde yakalandı: lint, `git status` ve çıkış kodlarının ayrı ayrı yazdırılması.
+
+**Ders:** Hata yapmamak mümkün değil. Hatayı **erken yakalayan** kontrolleri her adıma koymak
+mümkün.
+
+---
+
 ## Bu oturumdan çıkan tekrar kullanılabilir yöntem: hata ayıklama döngüsü
 
 Yukarıdaki 25 sorunun neredeyse hepsi aynı döngüyle çözüldü. Bu döngüyü ezberle:

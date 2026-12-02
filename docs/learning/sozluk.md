@@ -26,6 +26,10 @@ sonuçlar. Aylar sonra "bu neden böyle?" sorusunun cevabıdır. (`docs/adr/`)
 **ARIA:** HTML'e eklenen, ekran okuyuculara bir öğenin ne olduğunu söyleyen nitelikler (`role`,
 `aria-label`, `aria-valuenow`…). (W §5)
 
+**At most once (en fazla bir kez):** Bir mesajın ya hiç ya da tek bir kez iletilmesi garantisi; iki kez
+asla. Bildirimlerde bunu seçtik: geç gelen bir hata o günün bildirimini kaybettirebilir ama kullanıcıya
+aynı bildirim iki kez gitmez.
+
 **Azimut:** Pusula yönü, kuzeyden saat yönünde derece olarak. Güneş İstanbul'da kışın ~238°'de
 (güneybatı), yazın ~302°'de (kuzeybatı) batar. (Ç §1)
 
@@ -126,6 +130,9 @@ anda yeniden denemez. (Ç §4)
 Verinin nereden geldiği (GPS ya da elle yazılmış) belirleyici değildir; bir kişiye bağlanıp
 bağlanamayacağı belirleyicidir.
 
+**Lockfile (kilit dosyası):** Kurulan her paketin tam sürümünü kaydeden dosya (`pnpm-lock.yaml`). Herkesin
+ve CI'ın birebir aynı sürümleri kurmasını sağlar. (S-38)
+
 **Migration:** Veritabanı şemasındaki bir değişikliği (tablo oluşturma, sütun ekleme) tanımlayan, sırayla
 çalıştırılan SQL dosyası. Bu projede `supabase/migrations/`.
 
@@ -133,6 +140,9 @@ bağlanamayacağı belirleyicidir.
 sürüm.
 
 **Monorepo:** Birden fazla paketi tek bir git reposunda tutmak (`packages/core`, `apps/web`). (K)
+
+**Monotonic (tek yönlü):** Sadece bir yönde değişebilen değer. Bildirimde "son işlenen tarih" sadece
+ileri gidebilir. (S-35)
 
 **Mutation testing:** Kodu bilerek bozup testlerin bunu yakalayıp yakalamadığını kontrol etmek.
 (S-21)

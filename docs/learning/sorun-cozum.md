@@ -10,14 +10,14 @@ Hikâyenin akışı içinde nerede çıktıklarını görmek için:
 **Şablon:** her kayıt şu başlıkları taşır: _Belirti_ (ne gördük), _Kök neden_ (asıl sebep),
 _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 
-| Kategori                                      | Kayıtlar                                             |
-| --------------------------------------------- | ---------------------------------------------------- |
-| [Ortam ve altyapı](#ortam-ve-altyapı)         | S-01, S-02, S-03, S-04, S-10, S-31, S-34             |
-| [Veri ve alan bilgisi](#veri-ve-alan-bilgisi) | S-05, S-06, S-09, S-22                               |
-| [Araçlar ve build](#araçlar-ve-build)         | S-11, S-12, S-16, S-17, S-18                         |
-| [Test](#test)                                 | S-07, S-08, S-19, S-20, S-21, S-27, S-29, S-30, S-33 |
-| [Çalışma zamanı](#çalışma-zamanı)             | S-14, S-15                                           |
-| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25, S-26, S-28, S-32             |
+| Kategori                                      | Kayıtlar                                                   |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| [Ortam ve altyapı](#ortam-ve-altyapı)         | S-01, S-02, S-03, S-04, S-10, S-31, S-34                   |
+| [Veri ve alan bilgisi](#veri-ve-alan-bilgisi) | S-05, S-06, S-09, S-22                                     |
+| [Araçlar ve build](#araçlar-ve-build)         | S-11, S-12, S-16, S-17, S-18, S-36, S-37                   |
+| [Test](#test)                                 | S-07, S-08, S-19, S-20, S-21, S-27, S-29, S-30, S-33, S-35 |
+| [Çalışma zamanı](#çalışma-zamanı)             | S-14, S-15                                                 |
+| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25, S-26, S-28, S-32, S-38             |
 
 ---
 
@@ -564,3 +564,69 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 - **Ders:** Hata mesajındaki ayrıntıları (rol adı, hata kodu) oku. "401" tek başına "yetkisiz" der,
   `role: anon` ise **neden** yetkisiz olduğunu söyler. Bir de: araçların önerdiği düzeltmeyi
   körü körüne uygulama; burada önerilen düzeltme güvenlik açığı açardı.
+
+### S-35 — Property testi, geçmiş bir günün tekrar gönderilebildiğini buldu
+
+- **Belirti:** "Hiçbir aboneye günde birden fazla bildirim gitmez" kuralını deneyen property testi
+  birkaç saniyede şu karşı örneği buldu:
+  ```
+  Counterexample: [[{"hour":0,"threshold":0,"tz":"Europe/Istanbul"}],[0,21,0],0]
+  AssertionError: expected 2 to be 1
+  ```
+  Yani: İstanbul'da gece 00'da bildirim isteyen bir abone; çalışmalar UTC 00:05, 21:05 ve **tekrar
+  00:05**'te. Üçüncü çalışmanın saati ikincisinden **eski**.
+- **Kök neden:** "Bu gün alındı mı?" kontrolü "son işlenen tarih bugünden **farklı mı**" diye
+  bakıyordu. Saati geride kalmış bir çalışma (sunucular arası saat farkı, çok gecikmiş bir cron)
+  geçmiş bir günü tekrar alabiliyordu.
+- **Çözüm:** Kural **tek yönlü** (monotonic) yapıldı: sadece daha **ileri** bir tarih alınabilir
+  (`last_notified_on < bugün`). Aynı kural gerçek veritabanı sorgusuna, sahte veritabanına, SQL
+  testine ve gerçek Supabase entegrasyon testine eklendi. Gerçek projede "eski günü tekrar alma"
+  denemesi `false` döndü.
+- **Ders:** Örnek tabanlı testler senin aklına gelen senaryoları dener. Property testleri aklına
+  gelmeyenleri. Zamanın geri gitmesi aklıma gelmemişti.
+
+### S-36 — `set -e`, `&&` zincirinde çalışmıyor
+
+- **Belirti:** Bir Python betiği hata verdi (`AssertionError`), ama kabuktaki sonraki komutlar yine
+  çalıştı ve ekrana `TSC-OK` yazıldı. Komut `cd … && set -e && python3 - <<'EOF' …` şeklindeydi.
+- **Kök neden:** Bash kuralı: `set -e`, `&&` veya `||` zincirinin **son olmayan** halkasındaki bir
+  hatayı yok sayar. Betik zincirin ortasındaydı. Ayrıca betik dosyaları "önce hepsini kontrol et,
+  sonra yaz" kuralına (S-28) uymadan tek tek yazıyordu; 3 dosyadan 2'si değişti.
+- **Çözüm:** Kalan dosya ayrı ve doğrulanmış bir adımda düzeltildi. Bundan sonra önemli adımlarda
+  her komutun çıkış kodu ayrı ayrı yazdırılıyor (`echo "exit=$?"`).
+- **Ders:** "Hata olursa dur" ayarlarının istisnalarını bil. Emin değilsen çıkış kodunu kendin
+  kontrol et.
+- **Kendin dene:** `set -e; false && echo a; echo b` çalıştır: `b` yazdırılır.
+
+### S-37 — Kaybolan ters bölü: kod ve test aynı hatayı yaptı
+
+- **Belirti:** ESLint uyardı: `Unnecessary escape character: \;`. İncelenince takvim dosyasında
+  noktalı virgüllerin **hiç kaçırılmadığı** (escape edilmediği) anlaşıldı. Testler geçiyordu.
+- **Kök neden:** Kodda "ters bölü + noktalı virgül" yazılmak istenmişti. JavaScript'te bunun
+  doğru yazımı **iki** ters bölüdür. Komutlar kabuğa iletilirken iki ters bölü + noktalı virgül
+  dizisi **tek** ters bölüye indi; aynı satırdaki virgül örneği bozulmadı. Bu yüzden kod
+  `\;` (yani sadece `;`) oldu. **Test de aynı yolla yazıldığı için** aynı hatayı içeriyordu: kod
+  ve test birbirini doğruladı, gerçeği değil. Prettier suçlu değildi; küçük bir deneyle
+  gösterildi.
+- **Çözüm:**
+  - Kodda ters bölü artık karakter koduyla üretiliyor (`String.fromCharCode(92)`).
+  - Test, beklenen değeri **karakter kodlarıyla** kontrol ediyor ve bağımsız yazılmış bir çözücüyle
+    "kaçır → çöz → aynısı" property testi yapıyor.
+  - Eski hata geri getirildiğinde 2 testin kırıldığı gösterildi.
+  - Ters bölü içeren dosyalar bundan sonra kabuk yerine dosya yazma aracıyla oluşturuluyor; repo
+    aynı bozulma için tarandı.
+- **Ders:** Beklenen değeri kodla **aynı yoldan** üreten test, kodla aynı hatayı yapar. Testi
+  farklı bir yoldan doğrula (karakter kodu, tersine işlem, bağımsız bir referans).
+
+### S-38 — Kilit dosyası commit'e girmedi
+
+- **Belirti:** Commit'ten sonra `git status` hâlâ şunu gösteriyordu:
+  ```
+   M pnpm-lock.yaml
+  ```
+- **Kök neden:** `git add` sadece belirli klasörlere (`apps/web supabase .github`) yapıldı. Yeni
+  kütüphanenin (`web-push`) kilit dosyasındaki kaydı repo kökündeydi ve dışarıda kaldı. CI
+  `--frozen-lockfile` ile kurduğu için **CI kırılacaktı**.
+- **Çözüm:** Kilit dosyası ayrı bir commit'le eklendi ve CI'daki gibi `--frozen-lockfile` kurulumu
+  yerelde denenip geçtiği görüldü.
+- **Ders:** Commit'ten sonra `git status` boş olmalı. Değilse neyin dışarıda kaldığına bak.
