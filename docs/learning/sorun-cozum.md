@@ -1,0 +1,398 @@
+# Sorun → Çözüm kataloğu
+
+Bu projede gerçekten yaşanan sorunların kaydı. Uydurma örnek yok: her kayıttaki hata mesajı,
+geliştirme sırasında ekranda görülen mesajın kendisi. Aynı mesajı kendi ekranında görürsen buraya
+bak.
+
+Hikâyenin akışı içinde nerede çıktıklarını görmek için:
+[03-gelistirme-gunlugu.md](03-gelistirme-gunlugu.md).
+
+**Şablon:** her kayıt şu başlıkları taşır: _Belirti_ (ne gördük), _Kök neden_ (asıl sebep),
+_Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
+
+| Kategori                                      | Kayıtlar                     |
+| --------------------------------------------- | ---------------------------- |
+| [Ortam ve altyapı](#ortam-ve-altyapı)         | S-01, S-02, S-03, S-04, S-10 |
+| [Veri ve alan bilgisi](#veri-ve-alan-bilgisi) | S-05, S-06, S-09, S-22       |
+| [Araçlar ve build](#araçlar-ve-build)         | S-11, S-12, S-16, S-17, S-18 |
+| [Test](#test)                                 | S-07, S-08, S-19, S-20, S-21 |
+| [Çalışma zamanı](#çalışma-zamanı)             | S-14, S-15                   |
+| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25       |
+
+---
+
+## Ortam ve altyapı
+
+### S-01 — Repo oluşturulamadı
+
+- **Belirti:**
+  ```
+  This session can create only private GitHub repositories.
+  ```
+  Private olarak denenince:
+  ```
+  gh: Resource not accessible by integration (HTTP 403)
+  ```
+- **Kök neden:** Oturumun GitHub bağlantısı (entegrasyon) senin hesabında repo **oluşturma**
+  yetkisine sahip değildi. Okuma ve push yetkisi ile oluşturma yetkisi ayrı şeyler.
+- **Çözüm:** Repoyu GitHub arayüzünden sen açtın. Bu arada kod yerelde commit'lenmeye devam etti,
+  iş durmadı.
+- **Ders:** "403 Forbidden" = "kim olduğunu biliyorum ama buna iznin yok". "401 Unauthorized" =
+  "kim olduğunu bilmiyorum". İkisi farklı sorunlardır ve farklı çözülür.
+
+### S-02 — Push reddedildi
+
+- **Belirti:**
+  ```
+  remote: Claude doesn't have GitHub access to ffatihinal/afterglow …
+  fatal: unable to access 'https://github.com/ffatihinal/afterglow/': The requested URL returned error: 403
+  ```
+- **Kök neden:** Repo vardı ama Claude GitHub App o repoya kurulu değildi.
+- **Çözüm:** GitHub App'in "Repository access" listesine Afterglow eklendi, push çalıştı.
+- **Ders:** GitHub App'ler repo bazında yetki alır. Yeni bir repo açtığında, ona erişmesi gereken
+  her uygulamayı o repoya ayrıca eklemen gerekebilir.
+
+### S-03 — Hava API'sine ulaşılamadı
+
+- **Belirti:**
+  ```
+  curl: (56) CONNECT tunnel failed, response 403
+  ```
+- **Kök neden:** Bulut ortamının ağ politikası sadece izin verilen host'lara bağlantıya izin
+  veriyordu. `api.open-meteo.com` listede değildi. `CONNECT` mesajı hatanın Open-Meteo'dan değil
+  **aradaki proxy'den** geldiğini gösteriyor.
+- **Çözüm:** Sadece gereken 5 host'a (Open-Meteo'nun 4 alt alanı ve harita karoları) izin veren
+  ayrı bir `afterglow` ortamı oluşturuldu. Diğer projelerin ortamına dokunulmadı.
+- **Ders:** En az yetki ilkesi: "her yere izin ver" yerine tam olarak gerekenleri listele. Hata
+  mesajında **kimin** reddettiğine bak: hedef sunucu mu, aradaki bir proxy mi?
+
+### S-04 — Node `fetch` başarısız
+
+- **Belirti:** `curl` aynı adrese ulaşabiliyorken Node betiği:
+  ```
+  TypeError: fetch failed
+    [cause]: Error: getaddrinfo ENOTFOUND historical-forecast-api.open-meteo.com
+  ```
+- **Kök neden:** Node'un yerleşik `fetch`'i, `curl`'ün aksine `HTTPS_PROXY` ortam değişkenini
+  varsayılan olarak **okumaz**. Proxy'yi atlayıp doğrudan DNS'e gitti, sandbox'ta da doğrudan
+  DNS yok.
+- **Çözüm:** `NODE_USE_ENV_PROXY=1` ile çalıştırmak (Node ≥ 22.21). `CLAUDE.md`'ye yazıldı.
+- **Ders:** "Bir araçla çalışıyor, ötekiyle çalışmıyor" durumunda iki aracın **yapılandırmayı
+  nereden okuduğunu** karşılaştır.
+- **Kendin dene:** Proxy arkasındaki bir makinede aynı URL'ye `curl` ve `node -e "fetch(…)"` ile
+  ayrı ayrı istek at.
+
+### S-10 — "This repository moved"
+
+- **Belirti:**
+  ```
+  remote: This repository moved. Please use the new location:
+  remote:   https://github.com/ffatihinal/Afterglow.git
+  ```
+  Push yine de başarılı oldu.
+- **Kök neden:** Remote adresi `afterglow` (küçük harf) yazılmıştı, repo adı `Afterglow`. GitHub
+  yönlendiriyor ama uyarıyor.
+- **Çözüm:** `git remote set-url origin https://github.com/ffatihinal/Afterglow.git`
+- **Ders:** Uyarılar da okunmalı. Bugün sadece uyarı olan şey, yönlendirme kaldırıldığı gün hata
+  olur.
+
+---
+
+## Veri ve alan bilgisi
+
+### S-05 — ECMWF görüş mesafesi `null`
+
+- **Belirti:** Gerçek API yanıtında `"visibility_ecmwf_ifs025": [null, null, …]`.
+- **Kök neden:** ECMWF modeli Open-Meteo'da bu değişkeni yayınlamıyor. Dokümanda belirtilmiyor.
+- **Çözüm:** Zod şeması `null`'a izin veriyor. Kod `null`'ı "bilinmiyor" olarak ele alıyor ve o
+  faktörü nötr tutuyor (`visibilityFactor(null) === 1`).
+- **Ders:** `null` ile `0` aynı şey değildir. "Görüş 0 metre" sis demek, "görüş bilinmiyor"
+  bilgi yok demek. `null`'ı 0'a çevirseydik her ECMWF tahmininde haksız yere sis cezası
+  verecektik.
+
+### S-06 — Gün batımı saati yanlış göründü ama doğruydu
+
+- **Belirti:** İstanbul, 20 Kasım için hesap 14:43 UTC = **17:43** yerel saat çıktı. Akılda kalan
+  bilgi "İstanbul'da kışın güneş 16:40 civarı batar" idi.
+- **Kök neden:** Hafızadaki bilgi eskiydi. Türkiye 2016'dan beri yıl boyu **UTC+3** kullanıyor,
+  eskiden kışın UTC+2'ydi. Hesap doğruydu.
+- **Çözüm:** Kod değişmedi. Bağımsız bir kontrol (güneş öğlesi + gün uzunluğu) yapıldı ve
+  yaz/kış gün dönümleri için referans değerli testler eklendi (`solar.test.ts`).
+- **Ders:** Bir sonuç beklentine uymuyorsa önce **beklentini** sorgula. Bazen hatalı olan kod
+  değil, kafandaki referanstır.
+
+### S-09 — Aerosol varsayımı yanlıştı
+
+- **Belirti:** Hata mesajı yok. Planda "orta düzey aerosol kırmızıyı güçlendirir" yazıyordu ve
+  kod da öyle yazılmıştı (AOD 0.1–0.3 arası en yüksek puan).
+- **Kök neden:** Popüler ama yanlış bir inanış. NOAA'dan Corfidi, alt atmosferdeki pus ve tozun
+  renkleri **soldurduğunu** gösteriyor. Volkanik kırmızı gün batımları ise stratosferdeki
+  aerosolden geliyor ve yerden ölçülen AOD bu ikisini ayırt edemiyor.
+- **Çözüm:** `aerosolFactor` değiştirildi: temiz hava en yüksek puan. Bir property testi
+  eklendi: "aerosol artınca faktör asla artmaz". Gerekçe kaynaklarıyla `docs/algorithm.md` §4'e
+  yazıldı.
+- **Ders:** Testler kodun **niyetine** uygun çalıştığını kanıtlar, niyetin doğru olduğunu
+  kanıtlamaz. Niyeti kaynakla doğrula.
+
+### S-22 — Skorlar sürekli düşük çıkıyor
+
+- **Belirti:** Uygulamada 7 günün 6'sı 0–4 arası.
+- **Kök neden:** Henüz belirsiz, ve bu kasıtlı olarak öyle bırakıldı. 30 günlük backtest:
+  ortalama 26, en yüksek 70, 15 gün sönük, 7 gün yağmurlu, 9 gün batı ufku kapalı. Kasım İstanbul'u
+  için mantıklı, ama hiçbir günün ≥75 olmaması eşiklerin sıkı olabileceğini düşündürüyor.
+- **Çözüm:** Elle ayar **yapılmadı**. `CLAUDE.md`'ye kalibrasyon aşaması için açık soru olarak
+  yazıldı. Karar gerçek kullanıcı puanlarıyla verilecek.
+- **Ders:** Sonuçları "hoşuma gidecek" şekilde elle ayarlamak, modeli gerçeğe değil beklentine
+  uydurmaktır. Önce veriye bak (dağılım, ortalama, uç değerler), sonra kanıtla karar ver.
+
+---
+
+## Araçlar ve build
+
+### S-11 — Next.js `.js` dosyasını bulamadı
+
+- **Belirti:** `next build`:
+  ```
+  Module not found: Can't resolve './weather/types.js'
+  ```
+- **Kök neden:** Çekirdek paket, modern ESM kuralına göre `.ts` dosyalarını `./x.js` olarak
+  import ediyor. TypeScript bunu anlıyor, ama Next'in kullandığı webpack varsayılan olarak `.js`
+  dosyasını arıyor ve diskte sadece `.ts` olduğu için bulamıyor.
+- **Çözüm:** `apps/web/next.config.ts` içinde
+  `resolve.extensionAlias = { '.js': ['.ts', '.tsx', '.js'] }`.
+- **Ders:** Aynı kod farklı araçlarda farklı çözümlenebilir (TypeScript, Node, webpack, Vite).
+  "Bir yerde çalışıyor, başka yerde çalışmıyor" ise araçların **modül çözümleme** kurallarına
+  bak.
+
+### S-12 — Build, ESLint yüzünden durdu
+
+- **Belirti:** `next build` derlemeyi bitirdi ama şu hatalarla durdu:
+  ```
+  Error: Returning a void expression from an arrow function shorthand is forbidden.
+  Error: This assertion is unnecessary since it does not change the type of the expression.
+  ```
+- **Kök neden:** Next.js build sırasında projenin ESLint ayarlarını da çalıştırıyor. Bizim
+  ayarımız bilerek çok sıkı (`strictTypeChecked`).
+- **Çözüm:** Kurallar kapatılmadı. Her ihlal tek tek düzeltildi: gereksiz `as` silindi, kısa ok
+  fonksiyonlarına süslü parantez eklendi.
+- **Ders:** Sıkı lint kuralları başta can sıkar ama gerçekten iş görür. Faz 1'de de aynı lint
+  iki gereksiz tip dönüşümü yakalamıştı. Bir kuralı kapatmadan önce "bu kural neyi önlemeye
+  çalışıyor?" diye sor.
+
+### S-16 — ESLint yorumu build'i kırdı
+
+- **Belirti:**
+  ```
+  Error: Definition for rule 'react-hooks/exhaustive-deps' was not found.
+  ```
+- **Kök neden:** Koda `// eslint-disable-next-line react-hooks/exhaustive-deps` yazılmıştı.
+  Bu, başka projelerde sık görülen bir alışkanlık. Ama bu projede o kuralın eklentisi kurulu
+  değil. Var olmayan bir kuralı kapatmaya çalışmak hata veriyor.
+- **Çözüm:** Yorum silindi.
+- **Ders:** Başka projelerden alışkanlıkla kod kopyalama. Her satır bu projenin bağlamında doğru
+  olmalı.
+
+### S-17 — `fast-check` bulunamadı
+
+- **Belirti:**
+  ```
+  Error: Failed to resolve import "fast-check" from "test/sky.test.ts". Does the file exist?
+  ```
+- **Kök neden:** `fast-check` çekirdek paketin bağımlılığıydı, web paketinin değil. npm'in
+  aksine pnpm paketleri yukarı taşımaz (_hoisting_ yapmaz): bir paket sadece kendi
+  `package.json`'ında yazanları görebilir.
+- **Çözüm:** `pnpm add -D fast-check` (web paketinde).
+- **Ders:** Bu pnpm'in bir **özelliği**, hatası değil. npm'de "kazara çalışan" ama
+  `package.json`'da yazmayan bağımlılıklar, başka bir makinede aniden kırılır. pnpm bunu en başta
+  yakalar.
+
+### S-18 — `sed` sessizce hiçbir şey yapmadı
+
+- **Belirti:** `tsconfig.json`'a bir satır eklemek için `sed` çalıştırıldı, komut başarıyla
+  bitti, ama ESLint hâlâ aynı hatayı verdi:
+  ```
+  … was not found by the project service. Consider either including it in the tsconfig.json …
+  ```
+- **Kök neden:** Prettier dosyayı daha önce yeniden biçimlendirip `"include": [...]` dizisini
+  **birden fazla satıra** bölmüştü. `sed` tek satırlık eski metni aradı, bulamadı ve hata da
+  vermedi.
+- **Çözüm:** JSON dosyası metin olarak değil **yapı olarak** düzenlendi: Python ile okundu, diziye
+  eleman eklendi, geri yazıldı.
+- **Ders:** Metin bul-değiştir araçları eşleşme bulamayınca genelde sessiz kalır. Yapılandırılmış
+  dosyaları (JSON, YAML) yapılarını bilen bir araçla düzenle. Her düzenlemeden sonra gerçekten
+  değişip değişmediğini kontrol et.
+
+---
+
+## Test
+
+### S-07 — Mock'taki `Response` ikinci kez okunamadı
+
+- **Belirti:** Yeniden deneme testi:
+  ```
+  expected WeatherApiError: invalid JSON (HTTP 502) to match object { message: 'HTTP 502 down' }
+  ```
+- **Kök neden:** Mock her çağrıda **aynı** `Response` nesnesini döndürüyordu. `Response`
+  gövdesi tek kullanımlık bir akıştır (_stream_): bir kez okunduktan sonra tekrar okunamaz. İkinci
+  denemede gövde boş geldi ve "geçersiz JSON" hatası oluştu.
+- **Çözüm:** Mock her çağrıda yeni bir `Response` üretecek şekilde değiştirildi:
+  `vi.fn(() => Promise.resolve(json(…)))`.
+- **Ders:** Hata kodda değil **testin kendisinde** olabilir. Bir test kırıldığında "kodum mu
+  yanlış, testim mi?" diye ayrı ayrı sor.
+
+### S-08 — Tip uyumsuzluğu: testi değil kaynağı düzeltmek
+
+- **Belirti:**
+  ```
+  Type 'Mock<(url: string) => Promise<Response>>' is not assignable to type '{ (input: URL | RequestInfo, … }'.
+    Type 'URL' is not assignable to type 'string'.
+  ```
+- **Kök neden:** HTTP istemcisi parametre olarak `typeof fetch` istiyordu, yani tarayıcı
+  `fetch`'inin bütün varyasyonlarını. Oysa kod sadece `(url: string) => Promise<Response>`
+  kullanıyordu.
+- **Çözüm:** Testlere `as unknown as typeof fetch` yazıp geçmek yerine kaynakta dar bir tip
+  tanımlandı: `export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>`
+  (`packages/core/src/weather/http.ts`).
+- **Ders:** Bir şeyi test etmek zorsa, bu çoğu zaman **tasarımın** bir şey söylemesidir. Bir
+  fonksiyon gerçekten ihtiyacı olandan fazlasını istemesin.
+
+### S-19 — E2E'de yarış durumu
+
+- **Belirti:**
+  ```
+  Expected substring: "weather provider is not responding"
+  Received string:    ""
+  ```
+- **Kök neden:** Mock "ilk isteği 502 ile başarısız yap, gerisi başarılı olsun" diye
+  yazılmıştı. Ama sayfa açılınca ana kart **ve** 7 günlük şerit aynı anda istek atıyor. Hangisinin
+  "ilk" olduğu her seferinde değişebiliyor. Hata bazen haftalık şeritteki bir kutuya düştü ve ana
+  kart hiç hata göstermedi.
+- **Çözüm:** "İlk istek" fikri bırakıldı. Testin açıkça kontrol ettiği bir bayrak eklendi:
+  `state.failing = true` iken bütün istekler başarısız, test "Tekrar dene"ye basmadan önce
+  `false` yapıyor (`apps/web/e2e/app.spec.ts`).
+- **Ders:** Eşzamanlı işlerin **sırasına** dayanan testler kırılgandır (_flaky_). Testi sıraya
+  değil, açıkça kontrol ettiğin bir duruma bağla.
+
+### S-20 — Yanlış "alert" bulundu
+
+- **Belirti:**
+  ```
+  locator resolved to <div role="alert" aria-live="assertive" id="__next-route-announcer__"></div>
+  ```
+- **Kök neden:** Next.js, ekran okuyucular için sayfaya **gizli** bir `role="alert"` öğesi
+  ekliyor. Test sayfadaki "ilk alert"i aradığı için bizimkini değil onu buldu.
+- **Çözüm:** Öğe metniyle seçildi:
+  `getByRole('alert').filter({ hasText: 'weather provider is not responding' })`.
+- **Ders:** Framework'ler sayfaya senin yazmadığın öğeler ekler. Seçicileri mümkün olduğunca
+  özgül yaz. Kullanıcının gördüğü metne göre seçmek hem sağlam hem okunaklı.
+
+### S-21 — "Başarısız olamayan test" kontrolü
+
+- **Belirti:** Hata yok. Erişilebilirlik (axe) testi ilk seferde geçti. Bu tam olarak şüphe
+  edilmesi gereken durum.
+- **Kök neden:** Hiç başarısız olmayan bir test iki şey olabilir: kod gerçekten temiz, ya da
+  test hiçbir şeyi kontrol etmiyor.
+- **Çözüm:** Geçici bir testte sayfaya bilerek etiketsiz bir buton ve `alt`'sız bir resim
+  eklendi. axe hemen yakaladı:
+  ```
+  detected: button-name(critical), image-alt(critical)
+  ```
+  Yani test gerçekten çalışıyor. Geçici test sonra silindi.
+- **Ders:** Buna _mutation testing_ mantığı denir: kodu bilerek boz, testin kırıldığını gör.
+  Kırılmıyorsa test bir şey kanıtlamıyordur.
+
+---
+
+## Çalışma zamanı
+
+### S-14 — Ekran görüntüsü zaman aşımına uğradı
+
+- **Belirti:**
+  ```
+  page.goto: Timeout 30000ms exceeded.
+    - navigating to "http://localhost:3100/", waiting until "networkidle"
+  ```
+- **Kök neden:** `networkidle`, "500 ms boyunca hiç ağ isteği olmadı" demek. 7 günlük şerit art
+  arda istek attığı için bu an hiç gelmedi.
+- **Çözüm:** Genel bir "sayfa yüklendi" sinyali yerine **beklenen içerik** beklendi:
+  `waitForSelector('.score-number')`.
+- **Ders:** "Her şey bitti" sinyali modern uygulamalarda güvenilir değildir. Testte hep
+  kullanıcının göreceği somut şeyi bekle.
+
+### S-15 — Harita görünmüyor: portta eski sunucu
+
+- **Belirti:** Harita canvas'ı hiç oluşmadı. Tarayıcı konsolunda:
+  ```
+  Refused to execute script from '…/_next/static/chunks/webpack-….js'
+    because its MIME type ('text/html') is not executable
+  Failed to load resource: the server responded with a status of 400 (Bad Request)
+  ```
+- **Kök neden:** Yeni build alınmadan önce eski sunucu durdurulmak istendi. Ama
+  `pkill -f "next start"` asıl süreci (`next-server`) öldürmedi. Eski sunucu portta kalmaya devam
+  etti ve yeni build'in dosya adlarını tanımadığı için JS yerine HTML hata sayfası döndürdü.
+  Sorunun haritayla hiç ilgisi yoktu.
+- **Teşhis sırası:** Önce "WebGL headless tarayıcıda yok mu?" hipotezi kuruldu ve WebGL'in var
+  olduğu görüldü. Sonra konsol mesajları okundu: JS dosyası yerine HTML geliyordu. Bu, sorunun
+  sunucuda olduğunu gösterdi. `ss -ltnp` ile port kontrol edilip doğru süreç öldürülünce
+  çözüldü.
+- **Ders:** Belirtinin göründüğü yer (harita) ile sorunun olduğu yer (sunucu süreci) farklı
+  olabilir. Hipotezlerini en ucuz kontrolden başlayarak test et. Konsoldaki **ilk** hatayı oku;
+  sonrakiler genelde onun yan etkisidir.
+
+---
+
+## Süreç ve öz-düzeltme
+
+### S-13 — Gereksiz izinler ve ölü kod
+
+- **Belirti:** Hata yok, kendi kendini gözden geçirme sırasında fark edildi.
+  1. `pnpm-workspace.yaml`'deki kurulum betiği izin listesine "belki lazım olur" diye `sharp` ve
+     `unrs-resolver` eklenmişti.
+  2. API route'unda hiçbir zaman çalışmayacak bir `ZodError` yakalama dalı vardı, çünkü girdi
+     zaten `safeParse` ile kontrol ediliyordu.
+- **Kök neden:** Önceden tedbir alma refleksi. Ama birincisi bizzat `00-kurulum.md`'de
+  yazdığımız "sadece incelenmiş ve gerçekten gereken paketler" kuralına aykırıydı.
+- **Çözüm:** İkisi de geri alındı.
+- **Ders:** Kendi yazdığın kurala sen de uy. "Belki lazım olur" diye eklenen her izin ve her kod
+  dalı, okuyan herkes için yük ve potansiyel bir güvenlik açığıdır.
+
+### S-23 — CI feature dalında çalışmadı
+
+- **Belirti:** `feat/web-mvp` dalı push'landı. GitHub Actions'ta bu dal için hiç koşu çıkmadı ve
+  bekleme döngüsü hiç bitmedi.
+- **Kök neden:** `.github/workflows/ci.yml` sadece `push: branches: [main]` ve `pull_request`
+  ile tetikleniyor. Bir dala push'lamak tek başına CI başlatmıyor.
+- **Çözüm:** Kod değişmedi. Bu tasarım bilinçli: CI PR açıldığında çalışacak. Bekleme döngüsü
+  durduruldu.
+- **Ders:** "Neden olmuyor?" diye beklemeden önce **tetikleyici koşulu** oku. Bir şeyi
+  beklerken döngüye mutlaka bir zaman sınırı koy.
+
+### S-24 — Onaylanan plan kayboldu
+
+- **Belirti:** Fatih sordu: "Eski mimari dosyası silindi mi?" İlk cevap "hayır,
+  `docs/architecture.md` yerinde" oldu. Ama Fatih başka bir dosyayı kastediyordu: oturumun
+  **plan dosyasını**. O dosyanın üzerine yeni bir planlama adımında yazılmıştı. İlk onaylanan
+  plan hiçbir yerde tek parça halinde kalmamıştı.
+- **Kök neden:** Plan dosyası oturuma ait **geçici** bir dosyaydı, repoda değildi. Yeni plan
+  aynı dosyaya yazılınca eskisi gitti. İlk cevap da yanlış dosyaya bakarak verildi: soru tam
+  anlaşılmadan cevaplandı.
+- **Çözüm:** Plan metni hâlâ konuşma geçmişinde duruyordu. `docs/proje-plani.md` olarak repoya
+  geri kondu ve sonuna "plandan sapmalar" tablosu eklendi.
+- **Ders:** Önemli bir belge **sadece** geçici bir yerde durmamalı. Karar belgeleri git'e girer.
+  Bir soruyu cevaplamadan önce "hangi dosyayı kastediyor?" diye emin ol.
+
+### S-25 — Metin değiştirme diyagramı bozdu
+
+- **Belirti:** `docs/architecture.md` içindeki Mermaid diyagramında bir satırı Python
+  `str.replace` ile güncelledikten sonra çıktı şöyleydi:
+  ```
+  web -->|"/api/forecast"| core["apps/web (Next.js)<br/>score card, map, 7-day view"]
+  ```
+  Web uygulamasının etiketi yanlışlıkla `core` düğümüne yapışmıştı.
+- **Kök neden:** Birbirine bağımlı birkaç satır ayrı ayrı bul-değiştir ile düzenlendi. Bir
+  değişiklik diğerinin aradığı metni kaydırdı. S-18 ile aynı aile: yapılı içeriği düz metin gibi
+  düzenlemek.
+- **Çözüm:** Yamayı bir kez daha yamamak yerine diyagram bloğunun tamamı baştan yazıldı. Sonra
+  çıktıya **gözle bakılarak** doğrulandı.
+- **Ders:** Birbirine bağlı birkaç değişiklik gerekiyorsa bloğu bütün olarak yeniden yaz.
+  Düzenlemeden sonra sonucu mutlaka oku; "komut hatasız bitti" ≠ "doğru oldu".

@@ -9,6 +9,12 @@ coverage gate, CI must stay green. Run `pnpm check` before every commit.
 - Conventional commits; one branch + PR per phase from Phase 2 on.
 - Code and README in English; learning notes in `docs/learning/` in Turkish.
 - Every phase ends with a learning note (concepts + exercises) and an ADR for any real decision.
+- **Learning journal (Fatih wants to learn the process, not just get the code):** at the end of
+  every work session, append a dated section to `docs/learning/03-gelistirme-gunlugu.md` (what was
+  done, in what order and why), add every problem hit to `docs/learning/sorun-cozum.md` using its
+  template (Belirti with the real error message / Kök neden / Çözüm / Ders / Kendin dene), and add
+  new terms to `docs/learning/sozluk.md`. Never invent problems that did not happen.
+- The original approved plan lives in `docs/proje-plani.md`; record deviations in its last table.
 - Remote is `https://github.com/ffatihinal/Afterglow.git` (note the capital A).
 - Node fetch needs `NODE_USE_ENV_PROXY=1` in the cloud sandbox.
 
