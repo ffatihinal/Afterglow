@@ -80,7 +80,9 @@ export class FakeDb implements Db {
   }
   claimNotification(id: string, date: string) {
     const r = this.rows.find((x) => x.id === id);
-    if (!r || r.last_notified_on === date) return Promise.resolve(false);
+    // Same monotonic rule as the real query: only a later date can be claimed.
+    if (!r || (r.last_notified_on !== null && r.last_notified_on >= date))
+      return Promise.resolve(false);
     r.last_notified_on = date;
     return Promise.resolve(true);
   }

@@ -4,12 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ServerEnv } from '@/server/env';
 import { generateToken, hashToken } from '@/server/tokens';
 import { FakeDb } from './fake-db';
+import { testEnv } from './test-env';
 
-const env = {
-  RATE_LIMIT_SALT: 's'.repeat(32),
-  MAX_SUBSCRIPTIONS: 10,
-  SUBSCRIBE_LIMIT_PER_HOUR: 10,
-} as ServerEnv;
+const env: ServerEnv = testEnv;
 let db: FakeDb;
 vi.mock('@/server/context', () => ({ getContext: () => ({ env, db }) }));
 

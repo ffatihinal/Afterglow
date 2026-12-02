@@ -72,6 +72,8 @@ describe.skipIf(!url)('db client against a real PostgREST', () => {
     expect(await db.claimNotification(id, '2026-12-02')).toBe(true);
     expect(await db.claimNotification(id, '2026-12-02')).toBe(false);
     expect(await db.claimNotification(id, '2026-12-03')).toBe(true);
+    // monotonic: an older day can never be re-claimed (clock skew, very late cron)
+    expect(await db.claimNotification(id, '2026-12-02')).toBe(false);
   });
 
   it('counts subscriptions and rate-limit hits', async () => {

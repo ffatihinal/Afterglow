@@ -114,7 +114,7 @@ describe('createSupabaseDb', () => {
     const p = calls[0]!.url.searchParams;
     expect(calls[0]!.method).toBe('PATCH');
     expect(p.get('id')).toBe(`eq.${row.id}`);
-    expect(p.get('or')).toBe('(last_notified_on.is.null,last_notified_on.neq.2026-12-02)');
+    expect(p.get('or')).toBe('(last_notified_on.is.null,last_notified_on.lt.2026-12-02)');
     expect(calls[0]!.body).toEqual({ last_notified_on: '2026-12-02' });
   });
 

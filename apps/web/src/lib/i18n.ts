@@ -37,6 +37,8 @@ export interface Messages {
   mapHere: string;
   mapLowCloud: string;
   mapHighCloud: string;
+  pushTitle: string;
+  pushBody: (score: number, label: string, time: string) => string;
 }
 
 export const messages: Record<Lang, Messages> = {
@@ -109,6 +111,8 @@ export const messages: Record<Lang, Messages> = {
     mapHere: 'Here',
     mapLowCloud: 'low cloud',
     mapHighCloud: 'high cloud',
+    pushTitle: '🌅 A sunset worth watching tonight',
+    pushBody: (score, label, time) => `${label} (${score}/100) · Sunset ${time}`,
   },
   tr: {
     appName: 'Afterglow',
@@ -179,6 +183,8 @@ export const messages: Record<Lang, Messages> = {
     mapHere: 'Burası',
     mapLowCloud: 'alçak bulut',
     mapHighCloud: 'yüksek bulut',
+    pushTitle: '🌅 Bu akşam izlemeye değer bir gün batımı',
+    pushBody: (score, label, time) => `${label} (${score}/100) · Gün batımı ${time}`,
   },
 };
 

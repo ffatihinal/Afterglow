@@ -114,12 +114,12 @@ declare first_claim int; second_claim int;
 begin
   with c as (
     update public.subscriptions set last_notified_on = date '2026-12-02'
-    where manage_token_hash = sha256('manage-1') and last_notified_on is distinct from date '2026-12-02'
+    where manage_token_hash = sha256('manage-1') and (last_notified_on is null or last_notified_on < date '2026-12-02')
     returning 1)
   select count(*) into first_claim from c;
   with c as (
     update public.subscriptions set last_notified_on = date '2026-12-02'
-    where manage_token_hash = sha256('manage-1') and last_notified_on is distinct from date '2026-12-02'
+    where manage_token_hash = sha256('manage-1') and (last_notified_on is null or last_notified_on < date '2026-12-02')
     returning 1)
   select count(*) into second_claim from c;
   if first_claim <> 1 or second_claim <> 0 then

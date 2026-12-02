@@ -67,7 +67,7 @@ export interface Db {
   hitRateLimit(key: Buffer, windowStart: Date): Promise<number>;
   /** 'duplicate' when this subscription already rated that date. */
   insertRating(input: RatingInput): Promise<'ok' | 'duplicate'>;
-  /** Atomically marks the subscription as notified for `localDate`; false if already done. */
+  /** Atomically marks `localDate` as processed; false if that day or a later one already was. */
   claimNotification(id: string, localDate: string): Promise<boolean>;
   setFailureCount(id: string, count: number): Promise<void>;
   listSubscriptions(offset: number, limit: number): Promise<SubscriptionRow[]>;
@@ -227,7 +227,9 @@ export function createSupabaseDb(opts: SupabaseDbOptions): Db {
         prefer: 'return=representation',
         params: {
           id: `eq.${id}`,
-          or: `(last_notified_on.is.null,last_notified_on.neq.${localDate})`,
+          // Monotonic: only a LATER date can be claimed, so a run with an older clock (skew, a
+          // very late cron) can never re-claim a day that was already processed.
+          or: `(last_notified_on.is.null,last_notified_on.lt.${localDate})`,
           select: 'id',
         },
         body: { last_notified_on: localDate },

@@ -11,6 +11,12 @@ const envSchema = z.object({
   SUPABASE_SECRET_KEY: z.string().min(20),
   /** ≥ 32 random characters; rotates the rate-limit key space. */
   RATE_LIMIT_SALT: z.string().min(32),
+  /** Shared secret for /api/cron (GitHub Actions sends it as a Bearer token). ≥ 32 chars. */
+  CRON_SECRET: z.string().min(32),
+  /** Web Push (VAPID) key pair, base64url. Generate with `npx web-push generate-vapid-keys`. */
+  VAPID_PUBLIC_KEY: z.string().regex(/^[A-Za-z0-9_-]{87}$/),
+  VAPID_PRIVATE_KEY: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  VAPID_SUBJECT: z.string().regex(/^(https:\/\/|mailto:)/),
   MAX_SUBSCRIPTIONS: z.coerce.number().int().positive().default(5000),
   SUBSCRIBE_LIMIT_PER_HOUR: z.coerce.number().int().positive().default(10),
 });

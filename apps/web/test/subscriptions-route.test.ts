@@ -3,14 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ServerEnv } from '@/server/env';
 import { hashToken } from '@/server/tokens';
 import { FakeDb } from './fake-db';
+import { testEnv } from './test-env';
 
-const env: ServerEnv = {
-  SUPABASE_URL: 'https://x.supabase.co',
-  SUPABASE_SECRET_KEY: 'sb_secret_xxxxxxxxxxxxxxxxxxxx',
-  RATE_LIMIT_SALT: 's'.repeat(32),
-  MAX_SUBSCRIPTIONS: 3,
-  SUBSCRIBE_LIMIT_PER_HOUR: 2,
-};
+const env: ServerEnv = { ...testEnv, MAX_SUBSCRIPTIONS: 3, SUBSCRIBE_LIMIT_PER_HOUR: 2 };
 let db: FakeDb;
 let configured = true;
 vi.mock('@/server/context', () => ({ getContext: () => (configured ? { env, db } : null) }));
