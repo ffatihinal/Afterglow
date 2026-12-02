@@ -11,6 +11,10 @@ W = [02-web](02-web.md) · S = [sorun-cozum](sorun-cozum.md) · A = [algorithm.m
 **a11y (accessibility, erişilebilirlik):** Uygulamanın görme, motor ya da bilişsel engeli olan
 kişilerce de kullanılabilmesi. "a" ile "y" arasında 11 harf olduğu için a11y. (W §5)
 
+**Abonelik (push subscription):** Bu projede ödeme ya da üyelik **değil**. Web Push teknolojisinin teknik
+terimi: "bu cihaz bildirim almak istiyor" kaydı. Kodda `subscriptions` tablosu; arayüzde kullanıcıya
+"Bana haber ver" / "Bildirim ayarlarım" olarak gösterilir.
+
 **ADR (Architecture Decision Record):** Önemli bir teknik kararın kısa kaydı: bağlam, karar,
 sonuçlar. Aylar sonra "bu neden böyle?" sorusunun cevabıdır. (`docs/adr/`)
 
@@ -21,6 +25,10 @@ sonuçlar. Aylar sonra "bu neden böyle?" sorusunun cevabıdır. (`docs/adr/`)
 
 **ARIA:** HTML'e eklenen, ekran okuyuculara bir öğenin ne olduğunu söyleyen nitelikler (`role`,
 `aria-label`, `aria-valuenow`…). (W §5)
+
+**At most once (en fazla bir kez):** Bir mesajın ya hiç ya da tek bir kez iletilmesi garantisi; iki kez
+asla. Bildirimlerde bunu seçtik: geç gelen bir hata o günün bildirimini kaybettirebilir ama kullanıcıya
+aynı bildirim iki kez gitmez.
 
 **Azimut:** Pusula yönü, kuzeyden saat yönünde derece olarak. Güneş İstanbul'da kışın ~238°'de
 (güneybatı), yazın ~302°'de (kuzeybatı) batar. (Ç §1)
@@ -33,13 +41,23 @@ diyeceğini görmek.
 
 **Branch (dal):** Ana koddan ayrılan paralel bir çalışma kolu. Örnek: `feat/web-mvp`.
 
+**Breaking change (kırıcı değişiklik):** Bir kütüphanenin yeni sürümünde, eski kullanımı bozan değişiklik.
+Büyük sürüm numarasının artması (4 → 5) genelde bunu haber verir.
+
 **Build:** Kaynak kodun çalıştırılabilir, optimize edilmiş hale getirilmesi (`next build`).
 
 **Büyük daire (great circle):** Küre üzerinde iki nokta arasındaki en kısa yol. Uçakların rotası.
 (Ç §1)
 
+**Capability token (yetki belirteci):** Hesap yerine kullanılan rastgele bir anahtar: elinde olan, o işi
+yapabilir. Bu projede `manage_token` ve `ics_token`. (ADR 0006)
+
 **CI (Continuous Integration, sürekli entegrasyon):** Her push ya da PR'da testlerin, lint'in ve
 build'in temiz bir makinede otomatik çalışması. (K)
+
+**Constant-time comparison (sabit sürede karşılaştırma):** İki gizli değeri, ilk farklı karakterin yerinden
+bağımsız olarak hep aynı sürede karşılaştırmak. Yoksa saldırgan cevap süresini ölçerek secret'ı tahmin
+edebilir. (`crypto.timingSafeEqual`)
 
 **CORS:** Tarayıcının bir sitenin başka bir alan adındaki API'ye istek atmasına izin verip
 vermeme kuralı. Open-Meteo'nun geocoding API'si buna izin veriyor, o yüzden tarayıcıdan
@@ -57,6 +75,9 @@ veri yükleyebilir" diyen güvenlik başlığı. XSS saldırılarının etkisini
 **Debounce:** Kullanıcı yazmayı bitirene kadar beklemek. Arama kutusu her tuşta değil, 300 ms
 sessizlikten sonra arar. (W §4)
 
+**Defense in depth (katmanlı savunma):** Tek bir önleme güvenmeyip birden fazla bağımsız koruma
+katmanı kullanmak. Her katmanın ayrı testi olmalı. (S-27)
+
 **Dependabot:** GitHub'ın, bağımlılıkların yeni sürümleri çıktığında otomatik PR açan botu. PR'ları
 yine de incelenmeli; büyük sürüm atlamaları bir şeyleri bozabilir.
 
@@ -71,6 +92,9 @@ yapılan test (Playwright). (W §6)
 güven skorunu belirler. (A §6)
 
 **ESLint / lint:** Kodu çalıştırmadan inceleyip hata ya da kötü alışkanlıkları bulan araç. (K)
+
+**Fake (sahte uygulama):** Gerçek bir bileşenin (ör. veritabanı) kurallarını taklit eden, bellekte çalışan
+basit sürümü. Mock'tan farkı: sadece çağrıları kaydetmez, gerçekten çalışır. (`test/fake-db.ts`)
 
 **Fixture:** Testlerde kullanılmak üzere kaydedilmiş gerçek veri (örneğin gerçek bir API
 yanıtı). Testi internetsiz ve tekrarlanabilir yapar.
@@ -87,6 +111,9 @@ veritabanı sızsa bile token'lar ele geçmez.
 **Hoisting:** npm'in bağımlılıkları üst klasöre taşıyıp her pakete görünür kılması. pnpm bunu
 yapmaz. (S-17)
 
+**Hoisting (vi.mock):** Vitest'in `vi.mock` çağrılarını dosyanın en üstüne taşıması. Mock içinde kullanılan
+değişkenler `vi.hoisted` ile tanımlanmalı. (S-29)
+
 **Hydration:** Sunucunun gönderdiği hazır HTML'in tarayıcıda React tarafından "canlandırılması".
 Sunucu ve tarayıcının ilk çıktısı aynı olmalı, yoksa uyuşmazlık hatası olur. (W §4)
 
@@ -99,10 +126,23 @@ gün iki kez çalışsa bile tek bildirim gitmeli. (ADR 0004)
 **Jitter:** Yeniden deneme bekleme süresine rastgelelik eklemek, böylece binlerce istemci aynı
 anda yeniden denemez. (Ç §4)
 
+**Kişisel veri:** Belirli ya da belirlenebilir bir kişiyle ilişkilendirilebilen her bilgi (KVKK, GDPR).
+Verinin nereden geldiği (GPS ya da elle yazılmış) belirleyici değildir; bir kişiye bağlanıp
+bağlanamayacağı belirleyicidir.
+
+**Lockfile (kilit dosyası):** Kurulan her paketin tam sürümünü kaydeden dosya (`pnpm-lock.yaml`). Herkesin
+ve CI'ın birebir aynı sürümleri kurmasını sağlar. (S-38)
+
+**Migration:** Veritabanı şemasındaki bir değişikliği (tablo oluşturma, sütun ekleme) tanımlayan, sırayla
+çalıştırılan SQL dosyası. Bu projede `supabase/migrations/`.
+
 **Mock / sahte:** Testte gerçek bir bağımlılığın (API, `fetch`) yerine koyulan kontrollü sahte
 sürüm.
 
 **Monorepo:** Birden fazla paketi tek bir git reposunda tutmak (`packages/core`, `apps/web`). (K)
+
+**Monotonic (tek yönlü):** Sadece bir yönde değişebilen değer. Bildirimde "son işlenen tarih" sadece
+ileri gidebilir. (S-35)
 
 **Mutation testing:** Kodu bilerek bozup testlerin bunu yakalayıp yakalamadığını kontrol etmek.
 (S-21)
@@ -129,6 +169,9 @@ günde 10.000.
 **Regression (gerileme):** Eskiden çalışan bir şeyin yeni bir değişiklikle bozulması. Testler
 buna karşı sigortadır.
 
+**Release notes (sürüm notları):** Bir kütüphanenin her sürümde neyin değiştiğini anlatan notları.
+Güncellemeden önce okunur.
+
 **RLS (Row Level Security):** Postgres'in satır bazında erişim kuralı. Supabase'te RLS açık ve
 hiç politika yoksa, dışarıdan gelen hiçbir istek o tabloyu okuyamaz veya yazamaz.
 
@@ -150,6 +193,10 @@ okunabilir. (S-07)
 **Strict mode (TypeScript):** Derleyicinin en sıkı kontrolleri yapması. Örnek: `null` olabilecek
 değerleri kontrol etmeden kullanmaya izin vermemek. (K)
 
+**STRIDE:** Tehdit modelinde kullanılan kontrol listesi: Spoofing (kimlik taklidi), Tampering (verinin
+kurcalanması), Repudiation (inkâr), Information disclosure (bilgi sızması), Denial of service (hizmet
+engelleme), Elevation of privilege (yetki yükseltme).
+
 **Tehdit modeli (threat model):** Bir sistemde neyin korunduğunu, kime karşı korunduğunu,
 hangi saldırıların mümkün olduğunu ve nasıl engellendiğini yazan belge. Kod yazmadan önce yapılır.
 
@@ -159,6 +206,9 @@ hangi saldırıların mümkün olduğunu ve nasıl engellendiğini yazan belge. 
 
 **VAPID:** Web push bildirimlerinde sunucunun kendini tarayıcının push servisine tanıtmasını
 sağlayan anahtar çifti. Özel anahtar bir secret'tır.
+
+**Veri minimizasyonu:** Sadece gerçekten gereken veriyi, gereken hassasiyette toplamak. Örnek: hava
+modelleri 10 km çözünürlükteyken konumu 1 km hassasiyetle saklamamak.
 
 **WCAG:** Web erişilebilirlik standartları. AA seviyesi yaygın hedeftir. (W §5)
 

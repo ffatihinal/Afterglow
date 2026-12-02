@@ -255,6 +255,211 @@ ile fark edildi ve dosya sağlam sürümden yeniden kuruldu [S-26].
 
 ---
 
+## Oturum 3 — 2 Aralık 2026: merge, bot PR'ları, tehdit modeli
+
+### Adım 1: İlk merge
+
+Fatih PR #6'yı merge etti: 2. aşama artık `main`'de. Bu, ilk kez **bir dalın inceleme sonrası ana
+koda alınması** demek. Akış: dal → PR → CI yeşil → merge.
+
+### Adım 2: Kullanıcıyı kaybetmek ve iletişimi düzeltmek
+
+Fatih "neredeyiz, ne yapıyoruz hiç kalmadı bende" dedi. Haklıydı: aynı anda 6 PR, yarım düzine
+terim ve uzun mesajlar vardı. İletişim kuralı değiştirildi (`CLAUDE.md`): her adımın sonunda sadece
+**Neredeyiz / Ne yaptık / Senden ne lazım** yazılacak.
+
+**Ders:** Teknik olarak doğru iş yapmak yetmez. İşin sahibi neyin olduğunu takip edemiyorsa süreç
+başarısızdır. Ayrıntı yazılı notlara gider, sohbet kısa kalır.
+
+### Adım 3: Beş bot PR'ını tek PR'da toplamak
+
+Dependabot'un 5 PR'ı ayrı ayrı merge edilseydi her biri diğerlerini yeniden taşıyıp CI'ı tekrar
+çalıştıracaktı. Üstelik E2E işini (PR #6) bilmiyorlardı. Hepsi tek bir PR'da (#7) toplandı.
+
+Önce **sürüm notları** (release notes) okundu. Büyük sürüm atlamalarında "kırıcı değişiklik"
+(breaking change) olabilir. Notlar başka repolarda olduğu için bu oturumdan okunamadı, ama
+Dependabot onları kendi PR açıklamalarına kopyaladığı için oradan okundu. Bulunanlar: Node 24'e
+geçiş (GitHub'ın makineleri hazır), `pull_request_target` değişikliği (kullanmıyoruz).
+
+### Adım 4: Kod yazmadan önce tehdit modeli
+
+Faz 3'ün ilk dosyası kod değil, `docs/security/threat-model.md` oldu. Sırayla şunlar yazıldı:
+neyi koruyoruz (varlıklar), kimden (aktörler), güven sınırları nerede, ve 14 tehdit. Her tehdidin
+yanında bir önlem ve o önlemin **nasıl test edileceği** var. STRIDE adlı kontrol listesi
+kullanıldı.
+
+Açık bir soru da kapandı: CSP'deki `'unsafe-inline'`. Hesap ve oturum olmadığı için bir XSS'in en
+kötü etkisi sınırlı. Bu yüzden şimdilik kalıyor, gerekçesi yazıldı (ADR 0006, tehdit modeli §6).
+
+**Ders:** Güvenlik testleri, tehdit listesinden türetilir. "Hangi saldırıya karşı test ediyorum?"
+sorusunun cevabı olmayan güvenlik testi rastgeledir.
+
+---
+
+## Oturum 4 — 2 Aralık 2026: bot PR'ları ve veritabanı şeması
+
+### Adım 1: Bot PR'ları kendiliğinden kapandı
+
+#7 saat 12:26'da merge edildi. Dependabot kendi 5 PR'ını 12:28'de, değişikliklerin `main`'de
+olduğunu görünce kapattı. 12:27'deki kontrolde açık görünmeleri sadece **iki dakika erken bakmaktan**
+kaynaklanıyordu. Elle bir şey yapmaya gerek kalmadı.
+
+**Ders:** Otomatik sistemler "hemen" değil "birazdan" çalışır. Bekleyip tekrar bakmak, hemen elle
+müdahale etmekten çoğu zaman daha doğrudur.
+
+### Adım 2: Supabase projesi
+
+Fatih Supabase'te `afterglow` projesini açtı. Arayüz ülke değil kıta sordu, bölge otomatik olarak
+**İrlanda** oldu (planda Frankfurt vardı). Avrupa içinde gecikme farkı önemsiz. Vercel'e geçince
+sunucu fonksiyonları da Dublin'e konacak ki veritabanının yanında dursun. Değişiklik
+`docs/proje-plani.md` sapmalar tablosuna yazıldı.
+
+### Adım 3: Migration'ı Supabase'e göndermeden önce yerelde test etmek
+
+Tablo tanımları (`supabase/migrations/0001_init.sql`) yazıldı. Fatih'in SQL Editor'de hata almaması
+için önce sandbox'taki **gerçek bir PostgreSQL**'de denendi. Supabase'in rolleri (`anon`,
+`authenticated`, `service_role`) ve varsayılan "her şeye izin ver" ayarları taklit edildi. Böylece
+bizim kısıtlamalarımızın o varsayılanlara rağmen çalıştığı kanıtlandı.
+
+Testler neyi kontrol ediyor?
+
+- Tarayıcı rolü hiçbir tabloyu okuyamıyor ya da yazamıyor. Biri yanlışlıkla "herkese açık" bir
+  politika eklese bile.
+- Geçersiz veri (ör. `http://` adresi, enlem 91, 6 puan) veritabanı tarafından reddediliyor.
+- Aynı gün için bildirim "kapma" işlemi sadece bir kez başarılı oluyor.
+- Migration iki kez çalıştırılınca bozulmuyor (idempotent).
+
+Testler ilk seferde geçti. Bu yüzden migration bilerek 8 farklı şekilde bozuldu. Biri yakalanmadı
+[S-27]: test doğru sonucu yanlış sebeple veriyordu. Düzeltildi, artık 8'i de yakalanıyor. Bu testler
+CI'da her PR'da gerçek bir PostgreSQL ile çalışacak (`db` işi).
+
+**Ders:** Veritabanı da kod gibi test edilir. Güvenlik kuralları "yazdım, çalışır" denerek değil,
+saldırı denenerek doğrulanır.
+
+---
+
+## Oturum 5 — 2 Aralık 2026: gizlilik (KVKK) kararı
+
+Tablolar Supabase'te oluşturulduktan sonra Fatih iki soru sordu: "abonelik" ne demek, ve kullanıcı
+konumu bizde mi kalıyor?
+
+İkinci sorunun dürüst cevabı: **bildirim isteyenlerin yaklaşık konumu sunucuda saklanıyor.** Öğlen
+telefon kapalıyken hava durumunu hesaplayan sunucu, nereye bakacağını bilmek zorunda. Bu da büyük
+ihtimalle kişisel veri.
+
+Alınan kararlar:
+
+- **Konum 1 km değil ~10 km hassasiyetle saklanıyor.** Fatih'in gözlemi doğruydu: gün batımı
+  mahalleden mahalleye değişmez, hava modelleri de zaten 9–25 km çözünürlükte. Hassasiyet
+  düşünce tahmin kalitesi değişmiyor, ama veri artık "mahalle" değil "bölge" seviyesinde. Bunu
+  sağlayan ikinci SQL dosyası (`0002_coarser_location.sql`) yazıldı ve testi bilerek
+  kaldırılarak doğrulandı: o dosya olmadan test kırılıyor.
+- **Rıza ekranı, gizlilik sayfası, kolay silme** eklenecek.
+- **Yer arama kendi sunucumuzdan geçecek**, böylece kullanıcının IP adresi üçüncü tarafa gitmeyecek.
+
+Bir de yanlış anlama düzeltildi: "konum kutucuğa yazılınca kişisel veri sayılmaz" doğru değil.
+Belirleyici olan verinin kaynağı değil, bir kişiye bağlanıp bağlanamayacağı.
+
+Ardından Fatih bir karar daha verdi: **GPS ("Konumumu kullan") tamamen kaldırılsın.** Konum
+sadece arama listesinden seçilerek belirlenecek. İki faydası var: yazım hatası yüzünden yanlış yer
+seçilemez ve cihazın gerçek konumu hiç kullanılmaz. Kod zaten serbest metni hiçbir zaman konum olarak
+kullanmıyordu (sadece öneri listesi dolduruluyordu). Butonun yanında tarayıcıya da
+`Permissions-Policy: geolocation=()` başlığıyla konum izni tamamen yasaklandı. Böylece ileride
+yanlışlıkla konum isteyen bir kod yazılsa bile tarayıcı reddeder. Bunu bir E2E testi kontrol ediyor.
+
+Bu belgeleri güncellerken yarım kalmış bir commit push'landı [S-28].
+
+**Ders:** Gizlilik, "ne kadar az veri toplarsam o kadar az risk taşırım" ilkesiyle başlar. Önce
+"bu veriye bu hassasiyette gerçekten ihtiyacım var mı?" diye sor.
+
+---
+
+## Oturum 6 — 2 Aralık 2026: sunucu tarafı (API)
+
+Sırayla şunlar yazıldı, her biri kendi testleriyle:
+
+1. **Saf yardımcılar:** Rastgele anahtar üretimi ve özetleme, sabit sürede karşılaştırma, push adresi
+   izin listesi (SSRF koruması), IP'yi saklamayan istek sayacı anahtarı.
+2. **Veritabanı istemcisi:** Supabase'in REST API'siyle konuşan, her yanıtı Zod'la doğrulayan, hata
+   mesajlarına asla veri sızdırmayan küçük bir katman. Gerçek PostgREST'i burada çalıştırmak engellendi
+   [S-31]; istemci, gönderdiği istekleri birebir kontrol eden sahte bir `fetch` ile test edildi.
+3. **Uç noktalar (endpoints):**
+   - Bildirim aç (rıza zorunlu)
+   - Ayarları oku / değiştir
+   - Kapat
+   - Puan ver
+   - Yer arama aracısı (kullanıcının IP'si üçüncü tarafa gitmesin diye)
+
+Testler bellekte çalışan sahte bir veritabanı kullanıyor. Bu sahte veritabanı, gerçek veritabanının
+kurallarını taklit ediyor (aynı cihaz tekrar kaydolursa eski kayıt silinir, günde bir puan vb.).
+Gerçek veritabanının bu kuralları gerçekten uyguladığını ise SQL testleri kanıtlıyor. İki test
+katmanı birbirini tamamlıyor.
+
+Güvenlik testleri yine **bilerek bozarak** doğrulandı: takvim anahtarıyla yönetim, istek sınırının
+kapatılması, konumun yuvarlanmaması ve rızanın zorunlu olmaması. Dördü de testlerce yakalandı. Bu
+sırada kendi yazdığım bir kontrolün hiçbir şey kanıtlamadığını fark ettim [S-32].
+
+Diğer sorunlar: test aracının mock'ları dosyanın başına taşıması [S-29], testlerin tip hatasına
+rağmen geçmesi [S-30], 204 yanıtının gövdesi [S-33]. Bir de S-28'in dersi işe yaradı: format
+kontrolü başarısız olunca `set -e` commit'i durdurdu.
+
+Son adımda kod **gerçek Supabase projesine** karşı denendi. İlk denemede yanlış tür anahtar
+girildiği anlaşıldı [S-34]. Doğru anahtarla 7 entegrasyon testinin 7'si geçti: konum veritabanında
+gerçekten ~10 km'ye yuvarlanıyor (41.0789 → 41.1), "bildirim kapma" günde bir kez başarılı oluyor,
+günde bir puan kuralı işliyor. Test kendi oluşturduğu her şeyi sildi; geride veri kalmadığı ayrıca
+kontrol edildi.
+
+**Ders:** Güvenlik özellikleri "çalışıyor" diye değil, "kapatınca test kırılıyor" diye kabul edilir.
+
+---
+
+## Oturum 7 — 2 Aralık 2026: saatlik bildirim, takvim, push
+
+Sırayla:
+
+1. **Takvim dosyası (ICS) yazıcısı:** Takvim uygulamalarının katı olduğu iki kural (özel karakterleri
+   kaçırma ve 75 baytta satır katlama) property testleriyle doğrulandı.
+2. **Saatlik bildirim çalışması:** Her abonenin kendi saat dilimindeki saati ve tarihi hesaplanıyor.
+   Aynı ~10 km alandaki aboneler tek bir hava tahminini paylaşıyor. Bildirim önce "alınıyor", sonra
+   gönderiliyor: hata olursa o günün bildirimi kaybolabilir ama **asla iki kez gitmez**.
+   Property testi "zaman geri giderse" hatasını buldu [S-35].
+3. **Uç noktalar:** Saatlik tetikleyici (`/api/cron`, gizli anahtarla), özel takvim bağlantısı ve
+   tarayıcının abone olmak için ihtiyaç duyduğu açık anahtar.
+4. **GitHub Actions zamanlayıcısı:** Her saat başı +5 dakikada tetikleyiciyi çağırıyor. Site
+   yayına girene kadar kapalı.
+
+Bu turda çıkan diğer sorunlar: kabuğun bir hatada durmaması [S-36], kod ile testin aynı yerde aynı
+hatayı yapması [S-37], kilit dosyasının commit'e girmemesi [S-38]. Üçü de bir **kontrol adımı**
+sayesinde yakalandı: lint, `git status` ve çıkış kodlarının ayrı ayrı yazdırılması.
+
+**Ders:** Hata yapmamak mümkün değil. Hatayı **erken yakalayan** kontrolleri her adıma koymak
+mümkün.
+
+---
+
+## Oturum 8 — 2 Aralık 2026: bildirim arayüzü, gizlilik sayfası, uygulama (PWA)
+
+1. **Tarayıcı tarafı:** Bildirim izni, arka plan betiği (service worker), push aboneliği ve API
+   çağrıları. Sunucu hata verirse tarayıcıdaki abonelik de geri alınıyor; yarım kayıt kalmıyor.
+2. **"Bana haber ver" paneli:** Saat ve skor seçimi, açık rıza kutusu (işaretlenmeden buton
+   çalışmıyor), takvim bağlantısı, bildirimleri kapatma. iPhone'da bildirimlerin sadece ana ekrana
+   eklenen uygulamadan çalıştığı açıkça anlatılıyor.
+3. **"Nasıldı?" puanlaması:** Sadece bildirim açık olanlara ve sadece gün batımı civarında.
+4. **Gizlilik sayfası (TR + EN):** Tehdit modelindeki gizlilik tablosuyla birebir.
+5. **Uygulama olarak ekleme (PWA):** Manifest ve ikonlar. İkonlar ek bir araç kurmadan Python'un
+   standart kütüphanesiyle çizildi.
+6. **T11 kontrolü:** Tarayıcıya giden kodda gizli ayar adı ya da sunucu kodu olup olmadığını tarayan
+   bir CI adımı. Bilerek bir gizli isim eklenince CI'ı kırdığı görüldü.
+
+Ayrıca: test ayarlarında commit'lenmiş bir deneme VAPID anahtarı fark edildi. Gerçekte hiçbir yerde
+kullanılmıyordu, ama "anahtar şeklinde" değerler repoda durmasın diye artık her test çalışmasında
+yeniden üretiliyor. Git geçmişinde gerçek bir Supabase anahtarı olmadığı da tarandı.
+
+Sorunlar: tekrarlanamayan bir test hatası [S-39], aynı yapılandırma hatasının iki kez yapılması
+[S-40], bir CommonJS kütüphanesinin yanlış taklit edilmesi [S-41].
+
+---
+
 ## Bu oturumdan çıkan tekrar kullanılabilir yöntem: hata ayıklama döngüsü
 
 Yukarıdaki 25 sorunun neredeyse hepsi aynı döngüyle çözüldü. Bu döngüyü ezberle:

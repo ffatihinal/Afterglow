@@ -98,6 +98,11 @@ input {
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: rgba(0, 0, 0, 0.3);
 }
+.search-hint {
+  margin: 6px 2px 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
 .suggestions {
   position: absolute;
   z-index: 10;
@@ -324,4 +329,112 @@ input {
   .map {
     height: 260px;
   }
+}
+
+/* --- Phase 3: alerts, rating, privacy --- */
+.notify p {
+  margin: 0 0 10px;
+}
+.notify-fields {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.notify-fields label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  flex: 1 1 180px;
+}
+select {
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.3);
+}
+.consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.9rem;
+}
+.consent input {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.consent a,
+.foot a,
+.prose a {
+  color: var(--accent);
+}
+.ghost.primary {
+  background: var(--accent);
+  color: #241a00;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.ghost.primary:disabled {
+  background: var(--panel);
+  color: var(--muted);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+a.ghost {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.notify-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.notify small {
+  color: var(--muted);
+}
+.rating {
+  border: 0;
+  margin: 0;
+  padding: 12px 0 0;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.rating legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.rating button {
+  color: var(--accent);
+  letter-spacing: -1px;
+}
+.rating.done {
+  margin: 0;
+}
+.prose {
+  line-height: 1.6;
+}
+.prose h1 {
+  margin-top: 8px;
+}
+.prose h2 {
+  color: var(--text);
+  margin-top: 20px;
+}
+.prose ul {
+  padding-left: 20px;
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  margin: 32px 0;
 }

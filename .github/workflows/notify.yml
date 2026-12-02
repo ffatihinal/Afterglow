@@ -1,0 +1,32 @@
+name: Notify
+
+# Hourly trigger for the sunset-alert run (ADR 0004). Scheduled workflows only run on the
+# default branch, and GitHub pauses them after 60 days without repository activity.
+on:
+  schedule:
+    - cron: '5 * * * *'
+  workflow_dispatch:
+
+# This job needs no repository access at all.
+permissions: {}
+
+# Never run two triggers at once; the endpoint is idempotent anyway (threat model T10).
+concurrency:
+  group: notify
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    # Inactive until the site is deployed and the AFTERGLOW_URL variable is set.
+    if: ${{ vars.AFTERGLOW_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call /api/cron
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          AFTERGLOW_URL: ${{ vars.AFTERGLOW_URL }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 90 \
+            -X POST -H "Authorization: Bearer $CRON_SECRET" \
+            "$AFTERGLOW_URL/api/cron"

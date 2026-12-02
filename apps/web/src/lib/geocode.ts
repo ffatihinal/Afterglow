@@ -35,7 +35,20 @@ export function parseGeocode(body: unknown): Place[] {
   }));
 }
 
-/** Open-Meteo geocoding (free, no key, CORS-enabled). */
+const placeSchema = z.object({
+  name: z.string(),
+  detail: z.string(),
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+  timezone: z.string(),
+});
+const proxyResponseSchema = z.object({ places: z.array(placeSchema) });
+
+/**
+ * Place search through our own `/api/geocode` proxy, so the user's IP address is never sent to
+ * the third-party geocoder (threat model §8). The CSP no longer even allows the browser to
+ * reach the geocoder directly.
+ */
 export async function searchPlaces(
   query: string,
   lang: string,
@@ -44,14 +57,10 @@ export async function searchPlaces(
 ): Promise<Place[]> {
   const q = query.trim();
   if (q.length < 2) return [];
-  const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
-  url.searchParams.set('name', q);
-  url.searchParams.set('count', '6');
-  url.searchParams.set('language', lang);
-  url.searchParams.set('format', 'json');
-  const res = await fetchFn(url, signal ? { signal } : {});
+  const params = new URLSearchParams({ q, lang });
+  const res = await fetchFn(`/api/geocode?${params.toString()}`, signal ? { signal } : {});
   if (!res.ok) throw new Error(`geocoding HTTP ${res.status}`);
-  return parseGeocode(await res.json());
+  return proxyResponseSchema.parse(await res.json()).places;
 }
 
 export const DEFAULT_PLACE: Place = {
