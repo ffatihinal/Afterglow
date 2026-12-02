@@ -9,6 +9,7 @@ import {
   loadStoredSub,
   PushFlowError,
   pushSupport,
+  sendTestPush,
   SUB_KEY,
   subscribeDevice,
   unsubscribeDevice,
@@ -45,6 +46,7 @@ export function NotifyPanel({ t, lang, place, onSubscriptionChange }: Props) {
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<PushFlowError['code'] | undefined>(undefined);
+  const [testSent, setTestSent] = useState(false);
   const consentId = useId();
 
   // Browser-only checks after hydration.
@@ -98,6 +100,14 @@ export function NotifyPanel({ t, lang, place, onSubscriptionChange }: Props) {
         threshold: Number(threshold),
         lang,
       });
+    });
+
+  const testPush = () =>
+    run(async () => {
+      if (!sub) return;
+      setTestSent(false);
+      if (!(await sendTestPush(sub))) throw new PushFlowError('failed');
+      setTestSent(true);
     });
 
   const turnOff = () =>
@@ -201,6 +211,16 @@ export function NotifyPanel({ t, lang, place, onSubscriptionChange }: Props) {
             <small>{t.calendarHint}</small>
           </p>
           <div className="notify-actions">
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => {
+                void testPush();
+              }}
+              disabled={busy}
+            >
+              🔔 {t.testPushButton}
+            </button>
             {settings &&
               (settings.lat !== Math.round(place.lat * 10) / 10 ||
                 settings.lon !== Math.round(place.lon * 10) / 10) && (
@@ -220,6 +240,7 @@ export function NotifyPanel({ t, lang, place, onSubscriptionChange }: Props) {
         </div>
       )}
 
+      {testSent && <p role="status">{t.testPushSent}</p>}
       {error && (
         <p className="status error" role="alert">
           {t.notifyErrors[error]}

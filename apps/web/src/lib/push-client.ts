@@ -188,6 +188,12 @@ export async function rateSunset(s: StoredSub, date: string, rating: number): Pr
   return 'failed';
 }
 
+/** Asks the server to send a test push to this device; returns false if it could not. */
+export async function sendTestPush(s: StoredSub): Promise<boolean> {
+  const res = await fetch('/api/subscriptions/test', { method: 'POST', headers: auth(s) });
+  return res.ok;
+}
+
 /** webcal:// makes phones offer "subscribe to calendar" instead of downloading a file. */
 export function webcalUrl(icsUrl: string): string {
   return icsUrl.replace(/^https?:/, 'webcal:');

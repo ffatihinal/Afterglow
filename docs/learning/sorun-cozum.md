@@ -10,14 +10,14 @@ Hikâyenin akışı içinde nerede çıktıklarını görmek için:
 **Şablon:** her kayıt şu başlıkları taşır: _Belirti_ (ne gördük), _Kök neden_ (asıl sebep),
 _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 
-| Kategori                                      | Kayıtlar                                                   |
-| --------------------------------------------- | ---------------------------------------------------------- |
-| [Ortam ve altyapı](#ortam-ve-altyapı)         | S-01, S-02, S-03, S-04, S-10, S-31, S-34                   |
-| [Veri ve alan bilgisi](#veri-ve-alan-bilgisi) | S-05, S-06, S-09, S-22                                     |
-| [Araçlar ve build](#araçlar-ve-build)         | S-11, S-12, S-16, S-17, S-18, S-36, S-37                   |
-| [Test](#test)                                 | S-07, S-08, S-19, S-20, S-21, S-27, S-29, S-30, S-33, S-35 |
-| [Çalışma zamanı](#çalışma-zamanı)             | S-14, S-15                                                 |
-| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25, S-26, S-28, S-32, S-38             |
+| Kategori                                      | Kayıtlar                                                               |
+| --------------------------------------------- | ---------------------------------------------------------------------- |
+| [Ortam ve altyapı](#ortam-ve-altyapı)         | S-01, S-02, S-03, S-04, S-10, S-31, S-34                               |
+| [Veri ve alan bilgisi](#veri-ve-alan-bilgisi) | S-05, S-06, S-09, S-22                                                 |
+| [Araçlar ve build](#araçlar-ve-build)         | S-11, S-12, S-16, S-17, S-18, S-36, S-37, S-40                         |
+| [Test](#test)                                 | S-07, S-08, S-19, S-20, S-21, S-27, S-29, S-30, S-33, S-35, S-39, S-41 |
+| [Çalışma zamanı](#çalışma-zamanı)             | S-14, S-15                                                             |
+| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25, S-26, S-28, S-32, S-38                         |
 
 ---
 
@@ -630,3 +630,54 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 - **Çözüm:** Kilit dosyası ayrı bir commit'le eklendi ve CI'daki gibi `--frozen-lockfile` kurulumu
   yerelde denenip geçtiği görüldü.
 - **Ders:** Commit'ten sonra `git status` boş olmalı. Değilse neyin dışarıda kaldığına bak.
+
+### S-39 — Bir kez başarısız olan, sonra hiç tekrarlanmayan test
+
+- **Belirti:** Tam E2E koşusunda mobil klavye testi bir kez zaman aşımına uğradı:
+  ```
+  ✘ [mobile] › e2e/app.spec.ts:138:1 › is fully usable by keyboard: search, arrows, enter (5.4s)
+  Error: expect(locator).toBeVisible() failed
+  ```
+- **Kök neden:** **Bilinmiyor**, ve bu dürüstçe böyle yazılıyor. Test tek başına 3 kez, tam koşuda 2 kez
+  daha çalıştırıldı; hepsi geçti. Olası sebep, ilk koşunun yeni build'den hemen sonra "soğuk"
+  sunucuyla başlaması. Ama kanıtlanamadı.
+- **Çözüm:** Kodda değişiklik yapılmadı (kanıt olmadan "düzeltme" yapmak, sorunu saklamak olurdu).
+  CI zaten başarısız bir testi bir kez yeniden deniyor. Tekrar olursa iz kaydı (`--trace on`) ile
+  incelenecek.
+- **Ders:** "Flaky" bir kök neden değildir. Tekrarlanamayan bir hatada yapılacak şey: denemeleri
+  kaydet, varsayımını "kanıtlanmadı" diye işaretle, ve bir sonraki sefere kanıt toplayacak hazırlığı
+  yap.
+
+### S-40 — Aynı yapılandırma hatası iki kez: iç içe nesneyi "yaymak" birleştirmez
+
+- **Belirti:** İlk seferde ESLint:
+  ```
+  Parsing error: …/public/sw.js was not found by the project service.
+  ```
+  İkinci seferde (birkaç dakika sonra, başka bir dosya için) ESLint tamamen çöktü:
+  ```
+  Error while loading rule '@typescript-eslint/await-thenable': You have used a rule which requires
+  type information, but don't have parserOptions set to generate type information for this file.
+  ```
+- **Kök neden:** `{ ...hazirAyar, languageOptions: {...} }` yazınca `languageOptions` **birleşmez,
+  tamamen değişir**: hazır ayarın içindeki `languageOptions` kaybolur. İlk seferde bu
+  `languageOptions` için düzeltildi. İkinci seferde **aynı hata** `rules` alanında yapıldı.
+- **Çözüm:** İç içe alanlar da ayrıca yayıldı: `rules: { ...disableTypeChecked.rules, … }`.
+  Yapılandırma dosyasına iki yerde açıklama eklendi.
+- **Ders:** JavaScript'te `...` sadece **bir seviye** kopyalar. Bir hatayı düzelttiğinde "bu hatanın
+  başka nerede olabileceğini" de ara.
+
+### S-41 — CommonJS kütüphanenin `default`'u ve mock
+
+- **Belirti:**
+  ```
+  TypeError: default.generateVAPIDKeys is not a function
+  ```
+  ardından TypeScript: `Property 'default' does not exist on type 'typeof import("…/web-push")'`.
+- **Kök neden:** `web-push` CommonJS bir kütüphane. Çalışma anında fonksiyonları `default` altında da
+  duruyor, ama tip tanımları bunu söylemiyor. Test'teki mock `default`'u yanlış kaynaktan (isimli
+  dışa aktarımlardan) kurmuştu. Test ayarları dosyası `generateVAPIDKeys` kullanmaya başlayınca eksik
+  ortaya çıktı.
+- **Çözüm:** Mock gerçek `default`'tan kuruldu ve tipi açıkça yazıldı
+  (`WebPush & { default: WebPush }`).
+- **Ders:** Bir kütüphaneyi taklit ederken (mock) onun **gerçek** şeklini kopyala, tahmin etme.

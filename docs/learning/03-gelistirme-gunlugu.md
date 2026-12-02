@@ -437,6 +437,29 @@ mümkün.
 
 ---
 
+## Oturum 8 — 2 Aralık 2026: bildirim arayüzü, gizlilik sayfası, uygulama (PWA)
+
+1. **Tarayıcı tarafı:** Bildirim izni, arka plan betiği (service worker), push aboneliği ve API
+   çağrıları. Sunucu hata verirse tarayıcıdaki abonelik de geri alınıyor; yarım kayıt kalmıyor.
+2. **"Bana haber ver" paneli:** Saat ve skor seçimi, açık rıza kutusu (işaretlenmeden buton
+   çalışmıyor), takvim bağlantısı, bildirimleri kapatma. iPhone'da bildirimlerin sadece ana ekrana
+   eklenen uygulamadan çalıştığı açıkça anlatılıyor.
+3. **"Nasıldı?" puanlaması:** Sadece bildirim açık olanlara ve sadece gün batımı civarında.
+4. **Gizlilik sayfası (TR + EN):** Tehdit modelindeki gizlilik tablosuyla birebir.
+5. **Uygulama olarak ekleme (PWA):** Manifest ve ikonlar. İkonlar ek bir araç kurmadan Python'un
+   standart kütüphanesiyle çizildi.
+6. **T11 kontrolü:** Tarayıcıya giden kodda gizli ayar adı ya da sunucu kodu olup olmadığını tarayan
+   bir CI adımı. Bilerek bir gizli isim eklenince CI'ı kırdığı görüldü.
+
+Ayrıca: test ayarlarında commit'lenmiş bir deneme VAPID anahtarı fark edildi. Gerçekte hiçbir yerde
+kullanılmıyordu, ama "anahtar şeklinde" değerler repoda durmasın diye artık her test çalışmasında
+yeniden üretiliyor. Git geçmişinde gerçek bir Supabase anahtarı olmadığı da tarandı.
+
+Sorunlar: tekrarlanamayan bir test hatası [S-39], aynı yapılandırma hatasının iki kez yapılması
+[S-40], bir CommonJS kütüphanesinin yanlış taklit edilmesi [S-41].
+
+---
+
 ## Bu oturumdan çıkan tekrar kullanılabilir yöntem: hata ayıklama döngüsü
 
 Yukarıdaki 25 sorunun neredeyse hepsi aynı döngüyle çözüldü. Bu döngüyü ezberle:

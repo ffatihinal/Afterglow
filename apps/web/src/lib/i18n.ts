@@ -63,6 +63,10 @@ export interface Messages {
   rateOption: (n: number) => string;
   rateThanks: string;
   rateAlready: string;
+  testPushButton: string;
+  testPushSent: string;
+  testPushTitle: string;
+  testPushBody: string;
 }
 
 export const messages: Record<Lang, Messages> = {
@@ -172,6 +176,10 @@ export const messages: Record<Lang, Messages> = {
     rateOption: (n) => `${n} out of 5`,
     rateThanks: 'Thank you! Your rating helps make the forecast better.',
     rateAlready: 'You already rated this evening.',
+    testPushButton: 'Send a test notification',
+    testPushSent: 'Sent. It should arrive within a few seconds.',
+    testPushTitle: '🌅 Afterglow test',
+    testPushBody: 'Notifications work. You will hear from us on good sunset days.',
   },
   tr: {
     appName: 'Afterglow',
@@ -279,6 +287,10 @@ export const messages: Record<Lang, Messages> = {
     rateOption: (n) => `5 üzerinden ${n}`,
     rateThanks: 'Teşekkürler! Puanın tahminleri iyileştirmemize yardım ediyor.',
     rateAlready: 'Bu akşamı zaten puanladın.',
+    testPushButton: 'Deneme bildirimi gönder',
+    testPushSent: 'Gönderildi. Birkaç saniye içinde gelmeli.',
+    testPushTitle: '🌅 Afterglow deneme',
+    testPushBody: 'Bildirimler çalışıyor. Güzel gün batımı olan günlerde haber vereceğiz.',
   },
 };
 

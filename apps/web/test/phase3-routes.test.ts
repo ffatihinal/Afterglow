@@ -216,3 +216,66 @@ describe('readServerEnv', () => {
     expect(readServerEnv({})).toBeNull();
   });
 });
+
+describe('POST /api/subscriptions/test (test notification to your own device)', () => {
+  const testRoute = () => import('@/app/api/subscriptions/test/route');
+  let manage: string;
+  beforeEach(async () => {
+    db = new FakeDb();
+    manage = generateToken();
+    await db.upsertSubscription({
+      endpoint: 'https://fcm.googleapis.com/fcm/send/mine',
+      p256dh: 'p',
+      auth: 'a',
+      manageTokenHash: hashToken(manage),
+      icsTokenHash: hashToken(generateToken()),
+      lat: 41,
+      lon: 29,
+      timezone: 'UTC',
+      notifyHour: 0,
+      threshold: 60,
+      lang: 'tr',
+    });
+  });
+  const call = async (token: string) =>
+    (await testRoute()).POST(
+      new Request('https://afterglow.test/api/subscriptions/test', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${token}` },
+      }),
+    );
+
+  it('sends a localised test push only to the caller’s own endpoint', async () => {
+    const res = await call(manage);
+    expect(res.status).toBe(200);
+    expect(sendNotification).toHaveBeenCalledTimes(1);
+    const [target, payload] = sendNotification.mock.calls[0] as [{ endpoint: string }, string];
+    expect(target.endpoint).toBe('https://fcm.googleapis.com/fcm/send/mine');
+    expect(payload).toContain('Afterglow deneme');
+  });
+
+  it('unknown token → 404 and nothing is sent', async () => {
+    expect((await call(generateToken())).status).toBe(404);
+    expect(sendNotification).not.toHaveBeenCalled();
+  });
+
+  it('is limited to 3 per hour per subscription', async () => {
+    for (let i = 0; i < 3; i++) expect((await call(manage)).status).toBe(200);
+    const fourth = await call(manage);
+    expect(fourth.status).toBe(429);
+    expect(fourth.headers.get('retry-after')).toBeTruthy();
+    expect(sendNotification).toHaveBeenCalledTimes(3);
+  });
+
+  it('a dead endpoint (410) removes the subscription', async () => {
+    sendNotification.mockRejectedValue(new WebPushError('gone', 410, {}, '', ''));
+    expect((await call(manage)).status).toBe(410);
+    expect(db.rows).toHaveLength(0);
+  });
+
+  it('a transient push failure → 502, subscription kept', async () => {
+    sendNotification.mockRejectedValue(new WebPushError('busy', 503, {}, '', ''));
+    expect((await call(manage)).status).toBe(502);
+    expect(db.rows).toHaveLength(1);
+  });
+});
