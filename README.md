@@ -1,6 +1,6 @@
 # 🌅 Afterglow
 
-[![CI](https://github.com/ffatihinal/afterglow/actions/workflows/ci.yml/badge.svg)](https://github.com/ffatihinal/afterglow/actions/workflows/ci.yml)
+[![CI](https://github.com/ffatihinal/Afterglow/actions/workflows/ci.yml/badge.svg)](https://github.com/ffatihinal/Afterglow/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Will tonight's sunset be worth watching?** Afterglow scores the sunset potential of any location
