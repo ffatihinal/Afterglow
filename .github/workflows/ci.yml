@@ -64,3 +64,23 @@ jobs:
           name: playwright-report
           path: apps/web/playwright-report
           retention-days: 14
+
+  db:
+    # Applies supabase/migrations to a fresh Postgres (twice, to prove idempotency) with
+    # Supabase's roles and default grants emulated, then runs the security assertions.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Migration security and integrity tests
+        env:
+          PGPASSWORD: postgres
+        run: supabase/tests/run.sh -h localhost -U postgres -d postgres
