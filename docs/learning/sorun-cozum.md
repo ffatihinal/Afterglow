@@ -17,7 +17,7 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 | [Araçlar ve build](#araçlar-ve-build)         | S-11, S-12, S-16, S-17, S-18 |
 | [Test](#test)                                 | S-07, S-08, S-19, S-20, S-21 |
 | [Çalışma zamanı](#çalışma-zamanı)             | S-14, S-15                   |
-| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25       |
+| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25, S-26 |
 
 ---
 
@@ -400,3 +400,20 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
   çıktıya **gözle bakılarak** doğrulandı.
 - **Ders:** Birbirine bağlı birkaç değişiklik gerekiyorsa bloğu bütün olarak yeniden yaz.
   Düzenlemeden sonra sonucu mutlaka oku; "komut hatasız bitti" ≠ "doğru oldu".
+
+### S-26 — Sözlüğü sıralayan betik başlığı da "sıraladı"
+
+- **Belirti:** Sözlüğe 7 yeni terim ekleyip bütün girdileri alfabetik sıralayan bir betik çalıştı,
+  hata vermedi. Ama sonuca bakınca dosyanın başındaki **"Kısaltmalar:"** satırı ve `---`
+  ayracı ortalarda bir yere, "Idempotent" ile "Jitter" arasına taşınmıştı.
+- **Kök neden:** Betik, `**` ile başlayan her paragrafı bir sözlük girdisi saydı. "Kısaltmalar"
+  satırı da `**Kısaltmalar:**` ile başlıyordu, yani betik için o da bir "terim"di ve sıralandı.
+  S-25 ile aynı aile: yapıyı **varsayarak** düz metni düzenlemek. Bu hata S-25'in dersi yazıldıktan
+  hemen sonra yapıldı.
+- **Çözüm:** Bozuk dosya yamanmadı. Son commit'teki sağlam sürüm (`git show HEAD:…`) alındı, dosya
+  önce `---` ayracından **başlık** ve **girdiler** diye ikiye bölündü ve sadece girdiler sıralandı.
+  Sonuç gözle ve `git diff` ile kontrol edildi: 49 → 56 girdi; tek "silinme" görünen satır,
+  alfabetik yerine taşınan "Idempotent" girdisi.
+- **Ders:** Bir dosyayı programla dönüştürmeden önce o dosyanın **sınırlarını** (başlık, ayraç,
+  gövde) açıkça ayır. Dönüştürmeden sonra `git diff` ile neyin silindiğine bak; beklemediğin bir
+  silinme varsa dur. Bir dersi yazmak, onu uygulamayı garanti etmez; kontrol adımı bu yüzden var.

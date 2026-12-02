@@ -51,8 +51,14 @@ başına kaliteyi kanıtlamaz. (S-21'e bak)
 **CSP (Content-Security-Policy):** Tarayıcıya "bu sayfa sadece şu kaynaklardan kod, resim ve
 veri yükleyebilir" diyen güvenlik başlığı. XSS saldırılarının etkisini sınırlar. (ADR 0005)
 
+**CSPRNG (kriptografik olarak güvenli rastgele sayı üreteci):** Tahmin edilemeyen rastgele sayılar
+üretir. Token ve şifre üretmek için `Math.random()` değil bu kullanılır (`crypto.randomBytes`).
+
 **Debounce:** Kullanıcı yazmayı bitirene kadar beklemek. Arama kutusu her tuşta değil, 300 ms
 sessizlikten sonra arar. (W §4)
+
+**Dependabot:** GitHub'ın, bağımlılıkların yeni sürümleri çıktığında otomatik PR açan botu. PR'ları
+yine de incelenmeli; büyük sürüm atlamaları bir şeyleri bozabilir.
 
 **Dependency injection (bağımlılık enjeksiyonu):** Bir fonksiyonun dış dünyaya dokunan şeyleri
 (`fetch`, saat, rastgele sayı) kendisi oluşturmak yerine parametre olarak alması. Testi kolaylaştırır.
@@ -74,17 +80,21 @@ olur. (S-19)
 
 **Geocoding:** Yer adını ("Kadıköy") koordinata (40.99, 29.03) çevirmek.
 
+**Hash (özet):** Bir veriden tek yönlü olarak üretilen sabit uzunlukta parmak izi (ör. SHA-256).
+Özetten verinin kendisi geri elde edilemez. Token'ları veritabanında özet olarak saklarsan
+veritabanı sızsa bile token'lar ele geçmez.
+
 **Hoisting:** npm'in bağımlılıkları üst klasöre taşıyıp her pakete görünür kılması. pnpm bunu
 yapmaz. (S-17)
 
 **Hydration:** Sunucunun gönderdiği hazır HTML'in tarayıcıda React tarafından "canlandırılması".
 Sunucu ve tarayıcının ilk çıktısı aynı olmalı, yoksa uyuşmazlık hatası olur. (W §4)
 
-**Idempotent:** Aynı işlemi bir kez de yapsan on kez de yapsan sonucun değişmemesi. Cron aynı
-gün iki kez çalışsa bile tek bildirim gitmeli. (ADR 0004)
-
 **i18n (internationalization):** Uygulamanın birden çok dili desteklemesi. "i" ile "n" arasında
 18 harf.
+
+**Idempotent:** Aynı işlemi bir kez de yapsan on kez de yapsan sonucun değişmemesi. Cron aynı
+gün iki kez çalışsa bile tek bildirim gitmeli. (ADR 0004)
 
 **Jitter:** Yeniden deneme bekleme süresine rastgelelik eklemek, böylece binlerce istemci aynı
 anda yeniden denemez. (Ç §4)
@@ -119,6 +129,9 @@ günde 10.000.
 **Regression (gerileme):** Eskiden çalışan bir şeyin yeni bir değişiklikle bozulması. Testler
 buna karşı sigortadır.
 
+**RLS (Row Level Security):** Postgres'in satır bazında erişim kuralı. Supabase'te RLS açık ve
+hiç politika yoksa, dışarıdan gelen hiçbir istek o tabloyu okuyamaz veya yazamaz.
+
 **Schema / Zod:** Verinin beklenen şeklini tanımlayan ve runtime'da doğrulayan yapı. TypeScript
 tipleri derlenince yok olur, Zod çalışırken de kontrol eder. (Ç §3)
 
@@ -127,15 +140,25 @@ kontrol etmek. (Ç §6)
 
 **SSR (Server-Side Rendering):** Sayfanın HTML'inin sunucuda üretilmesi.
 
+**SSRF (Server-Side Request Forgery):** Saldırganın sunucumuzu, kendi seçtiği bir adrese istek
+atmaya zorlaması. Kullanıcının verdiği URL'lere istek atan her kod (ör. push endpoint'i) bu
+riski taşır; izin verilen alan adlarıyla sınırlanmalı.
+
 **Stream (akış):** Verinin parça parça okunduğu yapı. `Response` gövdesi bir akıştır ve bir kez
 okunabilir. (S-07)
 
 **Strict mode (TypeScript):** Derleyicinin en sıkı kontrolleri yapması. Örnek: `null` olabilecek
 değerleri kontrol etmeden kullanmaya izin vermemek. (K)
 
+**Tehdit modeli (threat model):** Bir sistemde neyin korunduğunu, kime karşı korunduğunu,
+hangi saldırıların mümkün olduğunu ve nasıl engellendiğini yazan belge. Kod yazmadan önce yapılır.
+
 **Timeout:** Bir işlemin en fazla ne kadar sürebileceği. Aşılırsa iptal edilir. (Ç §4)
 
 **Typecheck:** TypeScript derleyicisinin kodu çalıştırmadan tip hatalarını bulması (`tsc --noEmit`).
+
+**VAPID:** Web push bildirimlerinde sunucunun kendini tarayıcının push servisine tanıtmasını
+sağlayan anahtar çifti. Özel anahtar bir secret'tır.
 
 **WCAG:** Web erişilebilirlik standartları. AA seviyesi yaygın hedeftir. (W §5)
 

@@ -199,6 +199,62 @@ Bu sırada iki sorun daha çıktı:
 
 ---
 
+## Oturum 2 — 2 Aralık 2026 (devam): PR ve Faz 3 hazırlığı
+
+### Adım 1: Faz 2'yi PR olarak açmak
+
+Kod artık bir dalda (`feat/web-mvp`) duruyordu ve CI orada çalışmıyordu [S-23]. PR açmak hem
+CI'yı çalıştırdı hem de değişikliği **incelemeye** sundu:
+[ffatihinal/Afterglow#6](https://github.com/ffatihinal/Afterglow/pull/6).
+
+PR açıklaması bir şablonu izliyor (`.github/pull_request_template.md`): **Ne** yapıldı, **neden**
+yapıldı, **nasıl test edildi**. Bilinen açıklar da gizlenmeden yazıldı. İyi bir PR açıklaması,
+inceleyen kişinin kodu okumadan önce neye bakacağını bilmesini sağlar.
+
+**Merge'ü kim yapar?** PR'ı açan değil, inceleyen. Bu projede inceleyen Fatih. Claude kendi PR'ını
+merge etmez.
+
+### Adım 2: Beklenmedik numara: #6
+
+PR'ın numarası 1 değil 6 çıktı. Bakıldığında #1–#5'in **Dependabot**'un açtığı otomatik PR'lar
+olduğu görüldü: GitHub Actions sürümlerini yükseltmek istiyorlar. İlk push sonrası görülen
+"10 CI koşusu" da böylece açıklandı: her Dependabot PR'ı kendi CI'ını çalıştırmıştı.
+
+**Ders:** Açıklanamayan küçük bir tuhaflığı ("neden 10 koşu var?") not et. Çoğu zaman daha sonra
+başka bir ipucuyla çözülür.
+
+### Adım 3: CI'ı zaman sınırıyla beklemek
+
+S-23'te bekleme döngüsü hiç bitmemişti. Bu sefer döngüye 25 dakikalık bir üst sınır konuldu.
+Sonuç: `check`, `e2e` ve CodeQL ilk denemede yeşil. E2E testleri GitHub'ın makinelerinde de
+geçti; testlerin ağı sahtelemesi [02-web.md §6] burada işe yaradı.
+
+### Adım 4: Faz 3'e kod yazmadan başlamak
+
+Faz 3 projeye ilk kez **kullanıcı verisi**, **secret'lar** ve **yazma yapan public endpoint'ler**
+getiriyor. Bu yüzden ilk iş kod değil, bir **tehdit modeli**: neyi, kime karşı koruyoruz?
+
+Şimdiden alınan kararlar:
+
+- Tarayıcı veritabanına hiç doğrudan bağlanmayacak. Tablolarda RLS açık olacak ama hiçbir
+  politika tanımlanmayacak; yani dışarıdan erişim tamamen kapalı.
+- Kullanıcı hesabı olmayacak. Rastgele token'lar üretilecek ve veritabanında sadece **özetleri
+  (hash)** tutulacak.
+- Veritabanı şifresi ve secret key sohbete hiç yazılmayacak. Secret key güvenli bir formla
+  verilecek, migration SQL'ini Fatih kendisi çalıştıracak.
+- Supabase'te mevcut hesap kullanılacak ama bu proje için **ayrı bir proje** açılacak.
+
+**Ders:** Güvenlik sonradan eklenen bir özellik değil, tasarımın ilk adımıdır. "Bu veri sızsa ne
+olur?" sorusunu kod yazmadan önce sor.
+
+Remote adresinin yine küçük harfe döndüğü görüldü ve [S-10]'a eklenen not bir kez daha
+doğrulandı.
+
+Sözlüğe yeni terimler eklenirken bir betik dosyanın başlığını da girdi sanıp sıraladı. `git diff`
+ile fark edildi ve dosya sağlam sürümden yeniden kuruldu [S-26].
+
+---
+
 ## Bu oturumdan çıkan tekrar kullanılabilir yöntem: hata ayıklama döngüsü
 
 Yukarıdaki 25 sorunun neredeyse hepsi aynı döngüyle çözüldü. Bu döngüyü ezberle:
