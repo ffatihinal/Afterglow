@@ -49,7 +49,7 @@ the setting sun, up to 300 km away.
 packages/core/   pure TypeScript engine: geo, sun, weather, scoring (no framework)
 scripts/         backtest against archived forecasts
 docs/            algorithm, architecture, ADRs, learning notes
-apps/web/        Next.js PWA (in progress)
+apps/web/        Next.js app: forecast API, score card, map, 7-day view, TR/EN
 ```
 
 ## Getting started
@@ -60,13 +60,15 @@ Requires Node 22+ and pnpm 10.
 pnpm install
 pnpm check                                   # format, lint, typecheck, tests
 pnpm backtest --lat 40.98 --lon 29.03 --days 30
+pnpm --filter @afterglow/web dev             # http://localhost:3000
+pnpm e2e                                     # build + Playwright (desktop and mobile)
 ```
 
 ## Roadmap
 
 - [x] Scoring engine with tests and literature review
 - [x] Backtest tool
-- [ ] Web app: score card, map with the sunset ray, 7-day outlook, TR/EN
+- [x] Web app: score card, map with the sunset ray, 7-day outlook, TR/EN, a11y-tested
 - [ ] Notifications: Web Push (PWA) and calendar (ICS) feed
 - [ ] Rating loop and weight calibration from real observations
 - [ ] Viewpoint discovery: OSM viewpoints and DEM horizon profiles

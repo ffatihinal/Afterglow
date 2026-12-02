@@ -9,6 +9,12 @@ coverage gate, CI must stay green. Run `pnpm check` before every commit.
 - Conventional commits; one branch + PR per phase from Phase 2 on.
 - Code and README in English; learning notes in `docs/learning/` in Turkish.
 - Every phase ends with a learning note (concepts + exercises) and an ADR for any real decision.
+- **Learning journal (Fatih wants to learn the process, not just get the code):** at the end of
+  every work session, append a dated section to `docs/learning/03-gelistirme-gunlugu.md` (what was
+  done, in what order and why), add every problem hit to `docs/learning/sorun-cozum.md` using its
+  template (Belirti with the real error message / Kök neden / Çözüm / Ders / Kendin dene), and add
+  new terms to `docs/learning/sozluk.md`. Never invent problems that did not happen.
+- The original approved plan lives in `docs/proje-plani.md`; record deviations in its last table.
 - Remote is `https://github.com/ffatihinal/Afterglow.git` (note the capital A).
 - Node fetch needs `NODE_USE_ENV_PROXY=1` in the cloud sandbox.
 
@@ -32,7 +38,15 @@ existing behaviour.
 ## Roadmap status
 
 - [x] Phase 0 scaffold, Phase 1 core engine + backtest + docs
-- [ ] Phase 2 web MVP (Next.js): score card, map ray, 7-day view, TR/EN, a11y, E2E, rating UI
+- [x] Phase 2 web MVP (Next.js): score card, map ray, 7-day view, TR/EN, a11y, E2E
+- [ ] Rating UI ("how was it? 1–5") needs the Phase 3 database; it feeds Phase 4 calibration
 - [ ] Phase 3 notifications (Web Push, ICS) — security review first (Opus)
 - [ ] Phase 4 calibration (Opus)
 - [ ] Phase 5 viewpoints / horizon (Opus)
+
+## Open questions for the calibration phase (Opus)
+
+- In the 30-day Istanbul backtest (Nov 2026) the mean score was 26 and the maximum 70; no day
+  reached `spectacular` (>= 75). Autumn Istanbul is cloudy, so this may be correct, but the label
+  thresholds (25/50/75) might be too strict. Do NOT tune by hand: decide with real ratings.
+- `CSP script-src 'unsafe-inline'` (ADR 0005): evaluate nonces during the Phase 3 security review.

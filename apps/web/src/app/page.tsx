@@ -1,0 +1,128 @@
+'use client';
+
+import dynamic from 'next/dynamic';
+import { useEffect, useMemo, useState } from 'react';
+import { LocationSearch } from '@/components/LocationSearch';
+import { ScoreCard } from '@/components/ScoreCard';
+import { WeekStrip } from '@/components/WeekStrip';
+import { addDays, todayIn, weekFrom } from '@/lib/dates';
+import { DEFAULT_PLACE, type Place } from '@/lib/geocode';
+import { detectLang, LANGS, messages, type Lang } from '@/lib/i18n';
+import { langSchema, placeSchema, readJson, writeJson } from '@/lib/storage';
+import { useForecast } from '@/lib/useForecast';
+
+// MapLibre needs the browser (WebGL), so it is loaded client-side only and in its own chunk.
+const SunsetMap = dynamic(() => import('@/components/SunsetMap'), { ssr: false });
+
+export default function Home() {
+  const [lang, setLang] = useState<Lang>('en');
+  const [place, setPlace] = useState<Place>(DEFAULT_PLACE);
+  const [selected, setSelected] = useState<string | undefined>(undefined);
+  const [reload, setReload] = useState(0);
+
+  // Restore preferences after hydration (reading storage during render would mismatch SSR).
+  useEffect(() => {
+    setLang(readJson('afterglow.lang', langSchema) ?? detectLang(navigator.language));
+    const saved = readJson('afterglow.place', placeSchema);
+    if (saved) setPlace(saved);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  const t = messages[lang];
+  const today = useMemo(() => todayIn(place.timezone), [place.timezone]);
+  const days = useMemo(() => weekFrom(today), [today]);
+  const date = selected && days.includes(selected) ? selected : today;
+  const forecast = useForecast(place.lat, place.lon, date, reload);
+
+  const dayLabel = date === today ? t.today : date === addDays(today, 1) ? t.tomorrow : date;
+
+  const choosePlace = (p: Place) => {
+    setPlace(p);
+    setSelected(undefined);
+    writeJson('afterglow.place', p);
+  };
+  const chooseLang = (l: Lang) => {
+    setLang(l);
+    writeJson('afterglow.lang', l);
+  };
+
+  return (
+    <main className="page">
+      <header className="top">
+        <div>
+          <h1>🌅 {t.appName}</h1>
+          <p className="tagline">{t.tagline}</p>
+        </div>
+        <div className="langs" role="group" aria-label={t.language}>
+          {LANGS.map((l) => (
+            <button
+              key={l}
+              type="button"
+              className="ghost"
+              aria-pressed={l === lang}
+              onClick={() => {
+                chooseLang(l);
+              }}
+            >
+              {l.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <LocationSearch t={t} lang={lang} onSelect={choosePlace} />
+
+      <div aria-live="polite" className="result">
+        {forecast.status === 'loading' && <p className="status">{t.loading}</p>}
+        {forecast.status === 'error' && (
+          <div className="status error" role="alert">
+            <p>{t.errors[forecast.code] ?? t.errors.internal}</p>
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => {
+                setReload((n) => n + 1);
+              }}
+            >
+              {t.retry}
+            </button>
+          </div>
+        )}
+        {forecast.status === 'ready' && (
+          <>
+            <ScoreCard
+              forecast={forecast.data}
+              t={t}
+              lang={lang}
+              timezone={place.timezone}
+              placeName={place.name}
+              dayLabel={dayLabel}
+            />
+            <SunsetMap
+              t={t}
+              lat={place.lat}
+              lon={place.lon}
+              azimuthDeg={forecast.data.azimuthDeg}
+              points={forecast.data.points}
+            />
+          </>
+        )}
+      </div>
+
+      <WeekStrip
+        t={t}
+        lang={lang}
+        lat={place.lat}
+        lon={place.lon}
+        days={days}
+        selected={date}
+        onSelect={setSelected}
+      />
+
+      <footer className="foot">{t.footerData}</footer>
+    </main>
+  );
+}
