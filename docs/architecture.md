@@ -7,11 +7,11 @@ flowchart LR
     geo --> wx["weather/open-meteo<br/>fetch + Zod validation"]
     wx --> score["scoring<br/>factors → ensemble → reasons"]
   end
-  user((User)) --> web["apps/web (Next.js PWA)<br/>planned"]
-  web --> core
-  gha["GitHub Actions<br/>hourly cron"] --> cron["/api/cron"] --> core
-  cron --> push["Web Push"] --> user
-  cron --> ics["ICS calendar feed"] --> user
+  user((User)) --> web["apps/web (Next.js)<br/>score card, map, 7-day view"]
+  web -->|"/api/forecast"| core
+  gha["GitHub Actions<br/>hourly cron (Phase 3)"] --> cron["/api/cron (Phase 3)"] --> core
+  cron --> push["Web Push (Phase 3)"] --> user
+  cron --> ics["ICS calendar feed (Phase 3)"] --> user
   wx <--> om[("Open-Meteo")]
 ```
 
