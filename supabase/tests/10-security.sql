@@ -154,12 +154,12 @@ select test.assert_rejected($q$insert into public.ratings (local_date, rating, s
 select test.assert_rejected($q$insert into public.ratings (local_date, rating, score, factors, lat, lon)
   values (current_date, 3, 50, '[]', 41.0, 29.0)$q$);
 
--- Coordinates are stored at most at 2 decimals, whatever the client sends (T4).
+-- Coordinates are stored at 1 decimal (~10 km), whatever the client sends (T4, migration 0002).
 update public.subscriptions set lat = 41.016789 where manage_token_hash = sha256('manage-1');
 do $$
 begin
-  if (select lat from public.subscriptions where manage_token_hash = sha256('manage-1')) <> 41.02 then
-    raise exception 'INTEGRITY: latitude not rounded to 2 decimals';
+  if (select lat from public.subscriptions where manage_token_hash = sha256('manage-1')) <> 41.0 then
+    raise exception 'INTEGRITY: latitude not rounded to 1 decimal (~10 km)';
   end if;
 end $$;
 
