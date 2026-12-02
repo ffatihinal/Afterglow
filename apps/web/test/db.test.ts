@@ -171,7 +171,10 @@ describe('createSupabaseDb', () => {
       body: { code: '22P02', message: 'secret row data 41.0,29.0' },
     });
     const db = createSupabaseDb({ url: URL_, secretKey: 'k', fetch });
-    const err = await db.deleteSubscription(row.id).catch((e: unknown) => e as Error);
+    const err = (await db.deleteSubscription(row.id).then(
+      () => null,
+      (e: unknown) => e,
+    )) as Error;
     expect(err.message).not.toContain('secret row data');
   });
 

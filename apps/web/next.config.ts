@@ -15,7 +15,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://tiles.openfreemap.org",
   "font-src 'self' https://tiles.openfreemap.org",
-  "connect-src 'self' https://tiles.openfreemap.org https://geocoding-api.open-meteo.com",
+  "connect-src 'self' https://tiles.openfreemap.org",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

@@ -52,24 +52,22 @@ async function mockNetwork(page: Page, state: { failing: boolean } = { failing: 
     }
     return json(route, forecast(url.searchParams.get('date') ?? '2026-12-02'));
   });
-  await page.route('https://geocoding-api.open-meteo.com/**', (route) =>
+  await page.route('**/api/geocode**', (route) =>
     json(route, {
-      results: [
+      places: [
         {
           name: 'Kadıköy',
-          latitude: 40.99,
-          longitude: 29.03,
+          detail: 'İstanbul, Türkiye',
+          lat: 40.99,
+          lon: 29.03,
           timezone: 'Europe/Istanbul',
-          admin1: 'İstanbul',
-          country: 'Türkiye',
         },
         {
           name: 'Kadirli',
-          latitude: 37.37,
-          longitude: 36.1,
+          detail: 'Osmaniye, Türkiye',
+          lat: 37.37,
+          lon: 36.1,
           timezone: 'Europe/Istanbul',
-          admin1: 'Osmaniye',
-          country: 'Türkiye',
         },
       ],
     }),
@@ -165,6 +163,8 @@ test('sets security headers including CSP', async ({ request }) => {
   const h = res.headers();
   expect(h['content-security-policy']).toContain("frame-ancestors 'none'");
   expect(h['content-security-policy']).toContain("object-src 'none'");
+  // Place search goes through our proxy; the browser may not call the geocoder directly.
+  expect(h['content-security-policy']).not.toContain('geocoding-api.open-meteo.com');
   expect(h['x-content-type-options']).toBe('nosniff');
   expect(h['x-frame-options']).toBe('DENY');
   // GPS is not used at all (privacy): the browser must refuse geolocation even if code asked.

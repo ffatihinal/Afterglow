@@ -48,16 +48,25 @@ describe('searchPlaces', () => {
     expect(await searchPlaces(' a ', 'en', undefined, fetchFn)).toEqual([]);
     expect(fetchFn).not.toHaveBeenCalled();
   });
-  it('sends the query and language, URL-encoded', async () => {
+  it('calls our own /api/geocode proxy (never the third party) with query and language', async () => {
     let captured = '';
-    const fetchFn = (u: URL) => {
-      captured = u.toString();
-      return ok({ results: [] });
+    const fetchFn = (u: string) => {
+      captured = u;
+      return ok({ places: [] });
     };
     await searchPlaces('Çanakkale & co', 'tr', undefined, fetchFn as unknown as typeof fetch);
-    const url = new URL(captured);
-    expect(url.searchParams.get('name')).toBe('Çanakkale & co');
-    expect(url.searchParams.get('language')).toBe('tr');
+    const url = new URL(captured, 'http://localhost');
+    expect(url.pathname).toBe('/api/geocode');
+    expect(url.searchParams.get('q')).toBe('Çanakkale & co');
+    expect(url.searchParams.get('lang')).toBe('tr');
+    expect(captured).not.toContain('open-meteo');
+  });
+  it('validates the proxy response', async () => {
+    const fetchFn = () =>
+      ok({ places: [{ name: 'X', detail: '', lat: 999, lon: 0, timezone: 'UTC' }] });
+    await expect(
+      searchPlaces('Xx', 'en', undefined, fetchFn as unknown as typeof fetch),
+    ).rejects.toThrow();
   });
   it('throws on HTTP errors', async () => {
     const fetchFn = vi.fn(() => Promise.resolve(new Response('', { status: 503 })));
