@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /** At most this many test notifications per subscription per hour. */
-export const TEST_LIMIT_PER_HOUR = 3;
+const TEST_LIMIT_PER_HOUR = 3;
 
 /**
  * "Send a test notification" to the caller's own device, so the whole chain (VAPID keys,

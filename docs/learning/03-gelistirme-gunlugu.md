@@ -460,6 +460,12 @@ Sorunlar: tekrarlanamayan bir test hatası [S-39], aynı yapılandırma hatasın
 
 ---
 
+## Oturum 9 — 2 Aralık 2026: canlıya alma öncesi kontrol
+
+Canlıya almadan önce `pnpm build` çalıştırıldı ve Vercel'de de patlayacak bir hata bulundu [S-42];
+düzeltildi. Arayüz ilk kez ekran görüntüsüyle görüldü (hava servisi sandbox'ta engelli olduğundan
+test verisiyle).
+
 ## Bu oturumdan çıkan tekrar kullanılabilir yöntem: hata ayıklama döngüsü
 
 Yukarıdaki 25 sorunun neredeyse hepsi aynı döngüyle çözüldü. Bu döngüyü ezberle:
