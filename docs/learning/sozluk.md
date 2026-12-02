@@ -51,6 +51,10 @@ yapabilir. Bu projede `manage_token` ve `ics_token`. (ADR 0006)
 **CI (Continuous Integration, sürekli entegrasyon):** Her push ya da PR'da testlerin, lint'in ve
 build'in temiz bir makinede otomatik çalışması. (K)
 
+**Constant-time comparison (sabit sürede karşılaştırma):** İki gizli değeri, ilk farklı karakterin yerinden
+bağımsız olarak hep aynı sürede karşılaştırmak. Yoksa saldırgan cevap süresini ölçerek secret'ı tahmin
+edebilir. (`crypto.timingSafeEqual`)
+
 **CORS:** Tarayıcının bir sitenin başka bir alan adındaki API'ye istek atmasına izin verip
 vermeme kuralı. Open-Meteo'nun geocoding API'si buna izin veriyor, o yüzden tarayıcıdan
 doğrudan çağırabiliyoruz.
@@ -85,6 +89,9 @@ güven skorunu belirler. (A §6)
 
 **ESLint / lint:** Kodu çalıştırmadan inceleyip hata ya da kötü alışkanlıkları bulan araç. (K)
 
+**Fake (sahte uygulama):** Gerçek bir bileşenin (ör. veritabanı) kurallarını taklit eden, bellekte çalışan
+basit sürümü. Mock'tan farkı: sadece çağrıları kaydetmez, gerçekten çalışır. (`test/fake-db.ts`)
+
 **Fixture:** Testlerde kullanılmak üzere kaydedilmiş gerçek veri (örneğin gerçek bir API
 yanıtı). Testi internetsiz ve tekrarlanabilir yapar.
 
@@ -99,6 +106,9 @@ veritabanı sızsa bile token'lar ele geçmez.
 
 **Hoisting:** npm'in bağımlılıkları üst klasöre taşıyıp her pakete görünür kılması. pnpm bunu
 yapmaz. (S-17)
+
+**Hoisting (vi.mock):** Vitest'in `vi.mock` çağrılarını dosyanın en üstüne taşıması. Mock içinde kullanılan
+değişkenler `vi.hoisted` ile tanımlanmalı. (S-29)
 
 **Hydration:** Sunucunun gönderdiği hazır HTML'in tarayıcıda React tarafından "canlandırılması".
 Sunucu ve tarayıcının ilk çıktısı aynı olmalı, yoksa uyuşmazlık hatası olur. (W §4)

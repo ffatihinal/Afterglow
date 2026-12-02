@@ -10,14 +10,14 @@ Hikâyenin akışı içinde nerede çıktıklarını görmek için:
 **Şablon:** her kayıt şu başlıkları taşır: _Belirti_ (ne gördük), _Kök neden_ (asıl sebep),
 _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 
-| Kategori                                      | Kayıtlar                           |
-| --------------------------------------------- | ---------------------------------- |
-| [Ortam ve altyapı](#ortam-ve-altyapı)         | S-01, S-02, S-03, S-04, S-10       |
-| [Veri ve alan bilgisi](#veri-ve-alan-bilgisi) | S-05, S-06, S-09, S-22             |
-| [Araçlar ve build](#araçlar-ve-build)         | S-11, S-12, S-16, S-17, S-18       |
-| [Test](#test)                                 | S-07, S-08, S-19, S-20, S-21, S-27 |
-| [Çalışma zamanı](#çalışma-zamanı)             | S-14, S-15                         |
-| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25, S-26, S-28 |
+| Kategori                                      | Kayıtlar                                             |
+| --------------------------------------------- | ---------------------------------------------------- |
+| [Ortam ve altyapı](#ortam-ve-altyapı)         | S-01, S-02, S-03, S-04, S-10, S-31                   |
+| [Veri ve alan bilgisi](#veri-ve-alan-bilgisi) | S-05, S-06, S-09, S-22                               |
+| [Araçlar ve build](#araçlar-ve-build)         | S-11, S-12, S-16, S-17, S-18                         |
+| [Test](#test)                                 | S-07, S-08, S-19, S-20, S-21, S-27, S-29, S-30, S-33 |
+| [Çalışma zamanı](#çalışma-zamanı)             | S-14, S-15                                           |
+| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25, S-26, S-28, S-32             |
 
 ---
 
@@ -468,3 +468,76 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
   Kabukta hata sonrası durmayan bir zincir, yarım işi sessizce kalıcı hale getirir.
 - **Kendin dene:** `false` ve `echo devam` komutlarını ayrı satırlara yazıp çalıştır, sonra aynısını
   başa `set -e` ekleyerek dene.
+
+### S-29 — `vi.mock` değişkeni "henüz tanımlanmamış" dedi
+
+- **Belirti:**
+  ```
+  Error: [vitest] There was an error when mocking a module. If you are using "vi.mock" factory,
+  make sure there are no top level variables inside, since this call is hoisted to top of the file.
+  Caused by: ReferenceError: Cannot access 'forecastSunset' before initialization
+  ```
+- **Kök neden:** Vitest, `vi.mock(...)` çağrılarını dosyanın **en üstüne taşır** (hoisting), çünkü
+  sahte modül, import'lardan önce hazır olmalı. Mock içinde kullanılan `const forecastSunset = vi.fn()`
+  satırı ise yerinde kaldı. Aynı dosya `@afterglow/core`'u en üstte import ettiği için mock hemen
+  çalıştı ve değişken henüz oluşturulmamıştı.
+- **Çözüm:** `const { forecastSunset } = vi.hoisted(() => ({ forecastSunset: vi.fn() }))`.
+  `vi.hoisted` içindekiler de en üste taşınır.
+- **Ders:** Test araçlarının "sihirli" davranışları (hoisting, otomatik mock) kodun yazıldığı sırayla
+  çalışmamasına yol açabilir. Hata mesajı çözümü söylüyorsa onu oku.
+
+### S-30 — Testler geçti ama TypeScript hata buldu
+
+- **Belirti:** `vitest run` yeşildi, ama `tsc --noEmit` şunu söyledi:
+  ```
+  test/db.test.ts(175,16): error TS2339: Property 'message' does not exist on type 'boolean | Error'.
+  ```
+- **Kök neden:** Vitest test dosyalarını çalıştırırken **tip kontrolü yapmaz**, kodu sadece
+  çevirip çalıştırır. Tip hatası olan bir test de geçebilir.
+- **Çözüm:** Tip hatası düzeltildi. Bu yüzden CI'da `typecheck` ayrı bir adım ve test dosyalarını
+  da kapsıyor.
+- **Ders:** "Testler geçti" ile "kod doğru tiplenmiş" ayrı kontrollerdir. İkisi de CI'da çalışmalı.
+
+### S-31 — Dışarıdan program indirme engellendi
+
+- **Belirti:** Veritabanı istemcisini gerçek PostgREST ile denemek için GitHub'dan resmi bir program
+  indirilip çalıştırılmak istendi:
+  ```
+  Permission for this action was denied by the Claude Code auto mode classifier.
+  Reason: [Undermining Oversight].
+  ```
+- **Kök neden:** Ortamın güvenlik denetleyicisi, internetten indirilen bir programın çalıştırılmasını
+  riskli buldu. Bu makul bir önlem: indirilen bir programın ne yaptığını önceden bilemezsin.
+- **Çözüm:** Engel aşılmaya çalışılmadı, plan değişti:
+  1. İstemci, gönderdiği HTTP isteklerini birebir kontrol eden sahte bir `fetch` ile test edildi.
+  2. Gerçek PostgREST ile test, GitHub'ın CI makinelerinde standart bir servis olarak yapılacak
+     (yapılacaklar listesinde).
+  3. Son doğrulama, gerçek Supabase projesinde yapılacak.
+- **Ders:** Bir güvenlik engeline takılınca "nasıl atlatırım?" değil, "aynı güveni başka nasıl elde
+  ederim?" diye sor.
+
+### S-32 — Anlamsız bir doğrulama "başarılı" dedi
+
+- **Belirti:** Güvenlik testlerini kontrol etmek için dosyalar geçici olarak bozuldu, sonra yedekten
+  geri yüklendi. Geri yüklemenin doğru olduğunu "kanıtlayan" komut şunu yazdı:
+  ```
+  auth.ts restored ok
+  ```
+- **Kök neden:** Komut, dosyayı git'teki sürümüyle karşılaştırıyordu. Ama dosya henüz git'te
+  değildi, bu yüzden komut dosyayı **kendisiyle** karşılaştırdı. Bu kontrol hiçbir zaman başarısız
+  olamazdı. Hata fark edilip kullanıcıya söylendi.
+- **Çözüm:** Gerçek kanıt kullanıldı: bozuk satırların dosyada olmadığı `grep` ile gösterildi ve
+  152 testin tamamı tekrar geçti.
+- **Ders:** S-21'in tersi: başarısız olamayan bir **kontrol** de bir şey kanıtlamaz. "Bu kontrol
+  hangi durumda kırmızı olurdu?" diye sor.
+
+### S-33 — 204 yanıtı oluşturulamadı
+
+- **Belirti:**
+  ```
+  TypeError: Response constructor: Invalid response status code 204
+  ```
+- **Kök neden:** Test yardımcısı her yanıta boş bir metin (`''`) gövde veriyordu. HTTP 204 ("içerik
+  yok") yanıtının gövdesi olamaz, boş metin bile. Gövde `null` olmalı.
+- **Çözüm:** Sahte `fetch`, gövde yoksa `null` veriyor.
+- **Ders:** "Boş" ile "yok" farklıdır (S-05'teki `null` ve `0` farkına benzer).

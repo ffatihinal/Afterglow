@@ -374,6 +374,39 @@ Bu belgeleri güncellerken yarım kalmış bir commit push'landı [S-28].
 
 ---
 
+## Oturum 6 — 2 Aralık 2026: sunucu tarafı (API)
+
+Sırayla şunlar yazıldı, her biri kendi testleriyle:
+
+1. **Saf yardımcılar:** Rastgele anahtar üretimi ve özetleme, sabit sürede karşılaştırma, push adresi
+   izin listesi (SSRF koruması), IP'yi saklamayan istek sayacı anahtarı.
+2. **Veritabanı istemcisi:** Supabase'in REST API'siyle konuşan, her yanıtı Zod'la doğrulayan, hata
+   mesajlarına asla veri sızdırmayan küçük bir katman. Gerçek PostgREST'i burada çalıştırmak engellendi
+   [S-31]; istemci, gönderdiği istekleri birebir kontrol eden sahte bir `fetch` ile test edildi.
+3. **Uç noktalar (endpoints):**
+   - Bildirim aç (rıza zorunlu)
+   - Ayarları oku / değiştir
+   - Kapat
+   - Puan ver
+   - Yer arama aracısı (kullanıcının IP'si üçüncü tarafa gitmesin diye)
+
+Testler bellekte çalışan sahte bir veritabanı kullanıyor. Bu sahte veritabanı, gerçek veritabanının
+kurallarını taklit ediyor (aynı cihaz tekrar kaydolursa eski kayıt silinir, günde bir puan vb.).
+Gerçek veritabanının bu kuralları gerçekten uyguladığını ise SQL testleri kanıtlıyor. İki test
+katmanı birbirini tamamlıyor.
+
+Güvenlik testleri yine **bilerek bozarak** doğrulandı: takvim anahtarıyla yönetim, istek sınırının
+kapatılması, konumun yuvarlanmaması ve rızanın zorunlu olmaması. Dördü de testlerce yakalandı. Bu
+sırada kendi yazdığım bir kontrolün hiçbir şey kanıtlamadığını fark ettim [S-32].
+
+Diğer sorunlar: test aracının mock'ları dosyanın başına taşıması [S-29], testlerin tip hatasına
+rağmen geçmesi [S-30], 204 yanıtının gövdesi [S-33]. Bir de S-28'in dersi işe yaradı: format
+kontrolü başarısız olunca `set -e` commit'i durdurdu.
+
+**Ders:** Güvenlik özellikleri "çalışıyor" diye değil, "kapatınca test kırılıyor" diye kabul edilir.
+
+---
+
 ## Bu oturumdan çıkan tekrar kullanılabilir yöntem: hata ayıklama döngüsü
 
 Yukarıdaki 25 sorunun neredeyse hepsi aynı döngüyle çözüldü. Bu döngüyü ezberle:
