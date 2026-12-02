@@ -24,6 +24,13 @@ coverage gate, CI must stay green. Run `pnpm check` before every commit.
   (apikey header); code that needs a key variable gets the placeholder `proxy-injected`.
   Integration test: `DB_IT_URL=https://rxfmakkohefwwbtqkszr.supabase.co NODE_USE_ENV_PROXY=1 pnpm --filter @afterglow/web test:integration`.
 
+## Lean mode (Fatih's instruction, after the 5-hour limit was nearly used up in one session)
+
+- It is ONE website. No new features unless asked. Prefer the simplest working solution.
+- Tests only for real logic changes; no mutation checks or extra verification rounds by default.
+- Learning notes: at most a few lines per session; no catalog entry for minor hiccups.
+- Few, batched tool calls; short answers. Suggest a fresh session when the context gets long.
+
 ## Model switch reminders (IMPORTANT)
 
 The default working model is **Sonnet**. At the checkpoints below, STOP and tell Fatih
