@@ -33,10 +33,16 @@ diyeceğini görmek.
 
 **Branch (dal):** Ana koddan ayrılan paralel bir çalışma kolu. Örnek: `feat/web-mvp`.
 
+**Breaking change (kırıcı değişiklik):** Bir kütüphanenin yeni sürümünde, eski kullanımı bozan değişiklik.
+Büyük sürüm numarasının artması (4 → 5) genelde bunu haber verir.
+
 **Build:** Kaynak kodun çalıştırılabilir, optimize edilmiş hale getirilmesi (`next build`).
 
 **Büyük daire (great circle):** Küre üzerinde iki nokta arasındaki en kısa yol. Uçakların rotası.
 (Ç §1)
+
+**Capability token (yetki belirteci):** Hesap yerine kullanılan rastgele bir anahtar: elinde olan, o işi
+yapabilir. Bu projede `manage_token` ve `ics_token`. (ADR 0006)
 
 **CI (Continuous Integration, sürekli entegrasyon):** Her push ya da PR'da testlerin, lint'in ve
 build'in temiz bir makinede otomatik çalışması. (K)
@@ -129,6 +135,9 @@ günde 10.000.
 **Regression (gerileme):** Eskiden çalışan bir şeyin yeni bir değişiklikle bozulması. Testler
 buna karşı sigortadır.
 
+**Release notes (sürüm notları):** Bir kütüphanenin her sürümde neyin değiştiğini anlatan notları.
+Güncellemeden önce okunur.
+
 **RLS (Row Level Security):** Postgres'in satır bazında erişim kuralı. Supabase'te RLS açık ve
 hiç politika yoksa, dışarıdan gelen hiçbir istek o tabloyu okuyamaz veya yazamaz.
 
@@ -149,6 +158,10 @@ okunabilir. (S-07)
 
 **Strict mode (TypeScript):** Derleyicinin en sıkı kontrolleri yapması. Örnek: `null` olabilecek
 değerleri kontrol etmeden kullanmaya izin vermemek. (K)
+
+**STRIDE:** Tehdit modelinde kullanılan kontrol listesi: Spoofing (kimlik taklidi), Tampering (verinin
+kurcalanması), Repudiation (inkâr), Information disclosure (bilgi sızması), Denial of service (hizmet
+engelleme), Elevation of privilege (yetki yükseltme).
 
 **Tehdit modeli (threat model):** Bir sistemde neyin korunduğunu, kime karşı korunduğunu,
 hangi saldırıların mümkün olduğunu ve nasıl engellendiğini yazan belge. Kod yazmadan önce yapılır.

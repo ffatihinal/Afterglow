@@ -6,6 +6,9 @@ coverage gate, CI must stay green. Run `pnpm check` before every commit.
 
 ## Conventions
 
+- **Talking to Fatih:** end every step with three short lines in Turkish: _Neredeyiz / Ne yaptık /
+  Senden ne lazım_ (at most one ask). Details go to the learning notes, not the chat.
+
 - Conventional commits; one branch + PR per phase from Phase 2 on.
 - Code and README in English; learning notes in `docs/learning/` in Turkish.
 - Every phase ends with a learning note (concepts + exercises) and an ADR for any real decision.
@@ -40,7 +43,7 @@ existing behaviour.
 - [x] Phase 0 scaffold, Phase 1 core engine + backtest + docs
 - [x] Phase 2 web MVP (Next.js): score card, map ray, 7-day view, TR/EN, a11y, E2E
 - [ ] Rating UI ("how was it? 1–5") needs the Phase 3 database; it feeds Phase 4 calibration
-- [ ] Phase 3 notifications (Web Push, ICS) — security review first (Opus)
+- [ ] Phase 3 notifications (Web Push, ICS): threat model + ADR 0006 drafted on `feat/notifications`; implementation next
 - [ ] Phase 4 calibration (Opus)
 - [ ] Phase 5 viewpoints / horizon (Opus)
 
@@ -49,4 +52,4 @@ existing behaviour.
 - In the 30-day Istanbul backtest (Nov 2026) the mean score was 26 and the maximum 70; no day
   reached `spectacular` (>= 75). Autumn Istanbul is cloudy, so this may be correct, but the label
   thresholds (25/50/75) might be too strict. Do NOT tune by hand: decide with real ratings.
-- `CSP script-src 'unsafe-inline'` (ADR 0005): evaluate nonces during the Phase 3 security review.
+- ~~CSP `'unsafe-inline'`~~: resolved in `docs/security/threat-model.md` §6 (kept; revisit if accounts are added).

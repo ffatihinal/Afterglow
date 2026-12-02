@@ -255,6 +255,47 @@ ile fark edildi ve dosya sağlam sürümden yeniden kuruldu [S-26].
 
 ---
 
+## Oturum 3 — 2 Aralık 2026: merge, bot PR'ları, tehdit modeli
+
+### Adım 1: İlk merge
+
+Fatih PR #6'yı merge etti: 2. aşama artık `main`'de. Bu, ilk kez **bir dalın inceleme sonrası ana
+koda alınması** demek. Akış: dal → PR → CI yeşil → merge.
+
+### Adım 2: Kullanıcıyı kaybetmek ve iletişimi düzeltmek
+
+Fatih "neredeyiz, ne yapıyoruz hiç kalmadı bende" dedi. Haklıydı: aynı anda 6 PR, yarım düzine
+terim ve uzun mesajlar vardı. İletişim kuralı değiştirildi (`CLAUDE.md`): her adımın sonunda sadece
+**Neredeyiz / Ne yaptık / Senden ne lazım** yazılacak.
+
+**Ders:** Teknik olarak doğru iş yapmak yetmez. İşin sahibi neyin olduğunu takip edemiyorsa süreç
+başarısızdır. Ayrıntı yazılı notlara gider, sohbet kısa kalır.
+
+### Adım 3: Beş bot PR'ını tek PR'da toplamak
+
+Dependabot'un 5 PR'ı ayrı ayrı merge edilseydi her biri diğerlerini yeniden taşıyıp CI'ı tekrar
+çalıştıracaktı. Üstelik E2E işini (PR #6) bilmiyorlardı. Hepsi tek bir PR'da (#7) toplandı.
+
+Önce **sürüm notları** (release notes) okundu. Büyük sürüm atlamalarında "kırıcı değişiklik"
+(breaking change) olabilir. Notlar başka repolarda olduğu için bu oturumdan okunamadı, ama
+Dependabot onları kendi PR açıklamalarına kopyaladığı için oradan okundu. Bulunanlar: Node 24'e
+geçiş (GitHub'ın makineleri hazır), `pull_request_target` değişikliği (kullanmıyoruz).
+
+### Adım 4: Kod yazmadan önce tehdit modeli
+
+Faz 3'ün ilk dosyası kod değil, `docs/security/threat-model.md` oldu. Sırayla şunlar yazıldı:
+neyi koruyoruz (varlıklar), kimden (aktörler), güven sınırları nerede, ve 14 tehdit. Her tehdidin
+yanında bir önlem ve o önlemin **nasıl test edileceği** var. STRIDE adlı kontrol listesi
+kullanıldı.
+
+Açık bir soru da kapandı: CSP'deki `'unsafe-inline'`. Hesap ve oturum olmadığı için bir XSS'in en
+kötü etkisi sınırlı. Bu yüzden şimdilik kalıyor, gerekçesi yazıldı (ADR 0006, tehdit modeli §6).
+
+**Ders:** Güvenlik testleri, tehdit listesinden türetilir. "Hangi saldırıya karşı test ediyorum?"
+sorusunun cevabı olmayan güvenlik testi rastgeledir.
+
+---
+
 ## Bu oturumdan çıkan tekrar kullanılabilir yöntem: hata ayıklama döngüsü
 
 Yukarıdaki 25 sorunun neredeyse hepsi aynı döngüyle çözüldü. Bu döngüyü ezberle:
