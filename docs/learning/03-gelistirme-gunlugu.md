@@ -338,6 +338,33 @@ saldırı denenerek doğrulanır.
 
 ---
 
+## Oturum 5 — 2 Aralık 2026: gizlilik (KVKK) kararı
+
+Tablolar Supabase'te oluşturulduktan sonra Fatih iki soru sordu: "abonelik" ne demek, ve kullanıcı
+konumu bizde mi kalıyor?
+
+İkinci sorunun dürüst cevabı: **bildirim isteyenlerin yaklaşık konumu sunucuda saklanıyor.** Öğlen
+telefon kapalıyken hava durumunu hesaplayan sunucu, nereye bakacağını bilmek zorunda. Bu da büyük
+ihtimalle kişisel veri.
+
+Alınan kararlar:
+
+- **Konum 1 km değil ~10 km hassasiyetle saklanıyor.** Fatih'in gözlemi doğruydu: gün batımı
+  mahalleden mahalleye değişmez, hava modelleri de zaten 9–25 km çözünürlükte. Hassasiyet
+  düşünce tahmin kalitesi değişmiyor, ama veri artık "mahalle" değil "bölge" seviyesinde. Bunu
+  sağlayan ikinci SQL dosyası (`0002_coarser_location.sql`) yazıldı ve testi bilerek
+  kaldırılarak doğrulandı: o dosya olmadan test kırılıyor.
+- **Rıza ekranı, gizlilik sayfası, kolay silme** eklenecek.
+- **Yer arama kendi sunucumuzdan geçecek**, böylece kullanıcının IP adresi üçüncü tarafa gitmeyecek.
+
+Bir de yanlış anlama düzeltildi: "konum kutucuğa yazılınca kişisel veri sayılmaz" doğru değil.
+Belirleyici olan verinin kaynağı değil, bir kişiye bağlanıp bağlanamayacağı.
+
+**Ders:** Gizlilik, "ne kadar az veri toplarsam o kadar az risk taşırım" ilkesiyle başlar. Önce
+"bu veriye bu hassasiyette gerçekten ihtiyacım var mı?" diye sor.
+
+---
+
 ## Bu oturumdan çıkan tekrar kullanılabilir yöntem: hata ayıklama döngüsü
 
 Yukarıdaki 25 sorunun neredeyse hepsi aynı döngüyle çözüldü. Bu döngüyü ezberle:

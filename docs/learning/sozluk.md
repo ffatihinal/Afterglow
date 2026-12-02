@@ -11,6 +11,10 @@ W = [02-web](02-web.md) · S = [sorun-cozum](sorun-cozum.md) · A = [algorithm.m
 **a11y (accessibility, erişilebilirlik):** Uygulamanın görme, motor ya da bilişsel engeli olan
 kişilerce de kullanılabilmesi. "a" ile "y" arasında 11 harf olduğu için a11y. (W §5)
 
+**Abonelik (push subscription):** Bu projede ödeme ya da üyelik **değil**. Web Push teknolojisinin teknik
+terimi: "bu cihaz bildirim almak istiyor" kaydı. Kodda `subscriptions` tablosu; arayüzde kullanıcıya
+"Bana haber ver" / "Bildirim ayarlarım" olarak gösterilir.
+
 **ADR (Architecture Decision Record):** Önemli bir teknik kararın kısa kaydı: bağlam, karar,
 sonuçlar. Aylar sonra "bu neden böyle?" sorusunun cevabıdır. (`docs/adr/`)
 
@@ -108,6 +112,10 @@ gün iki kez çalışsa bile tek bildirim gitmeli. (ADR 0004)
 **Jitter:** Yeniden deneme bekleme süresine rastgelelik eklemek, böylece binlerce istemci aynı
 anda yeniden denemez. (Ç §4)
 
+**Kişisel veri:** Belirli ya da belirlenebilir bir kişiyle ilişkilendirilebilen her bilgi (KVKK, GDPR).
+Verinin nereden geldiği (GPS ya da elle yazılmış) belirleyici değildir; bir kişiye bağlanıp
+bağlanamayacağı belirleyicidir.
+
 **Migration:** Veritabanı şemasındaki bir değişikliği (tablo oluşturma, sütun ekleme) tanımlayan, sırayla
 çalıştırılan SQL dosyası. Bu projede `supabase/migrations/`.
 
@@ -178,6 +186,9 @@ hangi saldırıların mümkün olduğunu ve nasıl engellendiğini yazan belge. 
 
 **VAPID:** Web push bildirimlerinde sunucunun kendini tarayıcının push servisine tanıtmasını
 sağlayan anahtar çifti. Özel anahtar bir secret'tır.
+
+**Veri minimizasyonu:** Sadece gerçekten gereken veriyi, gereken hassasiyette toplamak. Örnek: hava
+modelleri 10 km çözünürlükteyken konumu 1 km hassasiyetle saklamamak.
 
 **WCAG:** Web erişilebilirlik standartları. AA seviyesi yaygın hedeftir. (W §5)
 

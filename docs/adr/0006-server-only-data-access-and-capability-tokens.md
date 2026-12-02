@@ -25,7 +25,8 @@ are no accounts.
 
    Only their SHA-256 hashes are stored. Possession of a token is the authorisation.
 
-3. **Location is rounded before storage**, and no other personal data is collected.
+3. **Location is stored at ~10 km precision** (1 decimal, enforced by the column type; migration
+   0002), and no other personal data is collected. See threat model §8 for privacy measures.
 
 The full threat analysis is in [docs/security/threat-model.md](../security/threat-model.md).
 
