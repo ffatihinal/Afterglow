@@ -95,6 +95,10 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 - **Çözüm:** `git remote set-url origin https://github.com/ffatihinal/Afterglow.git`
 - **Ders:** Uyarılar da okunmalı. Bugün sadece uyarı olan şey, yönlendirme kaldırıldığı gün hata
   olur.
+- **Sonradan:** Düzeltme kalıcı olmadı. Oturumun çalışma süreci yeniden başlatıldıktan sonra remote
+  adresi tekrar küçük harfe döndü (ortam repoyu kendi kaydettiği adresle yeniden bağladı) ve
+  uyarı geri geldi. Tekrar düzeltildi. Ders: bir düzeltmenin **kalıcı** olup olmadığını, ortam
+  yeniden başladıktan sonra tekrar kontrol et.
 
 ---
 
