@@ -1,0 +1,31 @@
+{
+  "name": "@afterglow/core",
+  "version": "0.1.0",
+  "description": "Framework-agnostic sunset quality scoring engine.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "fixtures:record": "tsx test/record-fixtures.ts"
+  },
+  "dependencies": {
+    "suncalc": "^1.9.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/suncalc": "^1.9.2",
+    "@vitest/coverage-v8": "^3.2.7",
+    "fast-check": "^4.11.0",
+    "vitest": "^3.2.7"
+  }
+}
