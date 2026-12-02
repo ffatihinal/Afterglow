@@ -8,3 +8,5 @@ coverage/
 !.env.example
 .DS_Store
 scripts/out/
+next-env.d.ts
+*.tsbuildinfo

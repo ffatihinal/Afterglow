@@ -20,6 +20,7 @@ describe('forecastSunset (end-to-end on recorded data)', () => {
     );
     expect(f.sun.sunset.toISOString()).toMatch(/^2026-11-20T14:4/);
     expect(f.samples).toHaveLength(6);
+    expect(f.snapshots).toHaveLength(3);
     expect(f.result.score).toBeGreaterThanOrEqual(0);
     expect(f.result.score).toBeLessThanOrEqual(100);
     expect(f.result.perModel.length).toBeGreaterThan(0);
