@@ -10,14 +10,14 @@ Hikâyenin akışı içinde nerede çıktıklarını görmek için:
 **Şablon:** her kayıt şu başlıkları taşır: _Belirti_ (ne gördük), _Kök neden_ (asıl sebep),
 _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 
-| Kategori                                      | Kayıtlar                     |
-| --------------------------------------------- | ---------------------------- |
-| [Ortam ve altyapı](#ortam-ve-altyapı)         | S-01, S-02, S-03, S-04, S-10 |
-| [Veri ve alan bilgisi](#veri-ve-alan-bilgisi) | S-05, S-06, S-09, S-22       |
-| [Araçlar ve build](#araçlar-ve-build)         | S-11, S-12, S-16, S-17, S-18 |
-| [Test](#test)                                 | S-07, S-08, S-19, S-20, S-21 |
-| [Çalışma zamanı](#çalışma-zamanı)             | S-14, S-15                   |
-| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25, S-26 |
+| Kategori                                      | Kayıtlar                           |
+| --------------------------------------------- | ---------------------------------- |
+| [Ortam ve altyapı](#ortam-ve-altyapı)         | S-01, S-02, S-03, S-04, S-10       |
+| [Veri ve alan bilgisi](#veri-ve-alan-bilgisi) | S-05, S-06, S-09, S-22             |
+| [Araçlar ve build](#araçlar-ve-build)         | S-11, S-12, S-16, S-17, S-18       |
+| [Test](#test)                                 | S-07, S-08, S-19, S-20, S-21, S-27 |
+| [Çalışma zamanı](#çalışma-zamanı)             | S-14, S-15                         |
+| [Süreç ve öz-düzeltme](#süreç-ve-öz-düzeltme) | S-13, S-23, S-24, S-25, S-26       |
 
 ---
 
@@ -417,3 +417,29 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 - **Ders:** Bir dosyayı programla dönüştürmeden önce o dosyanın **sınırlarını** (başlık, ayraç,
   gövde) açıkça ayır. Dönüştürmeden sonra `git diff` ile neyin silindiğine bak; beklemediğin bir
   silinme varsa dur. Bir dersi yazmak, onu uygulamayı garanti etmez; kontrol adımı bu yüzden var.
+
+### S-27 — Güvenlik testi "yanlış sebeple" geçiyordu
+
+- **Belirti:** Veritabanı migration'ı için güvenlik testleri yazıldı ve ilk denemede geçti. S-21'deki
+  ders gereği migration bilerek bozuldu: `hit_rate_limit` fonksiyonundaki `revoke` satırı silindi.
+  Testler yine geçti:
+  ```
+  [function revoke removed] =>  ALL SECURITY AND INTEGRITY CHECKS PASSED
+  ```
+- **Kök neden:** Test, tarayıcı rolünün (`anon`) fonksiyonu **çağıramadığını** kontrol ediyordu ve
+  `anon` gerçekten çağıramıyordu. Ama sebep revoke değil, başka bir katmandı: fonksiyon, çağıranın
+  yetkileriyle çalışıyor ve `anon`'un yazdığı tabloya yetkisi yok. Koruma ayaktaydı, ama test hangi
+  katmanın koruduğunu ayırt edemiyordu. Tablo yetkileri bir gün gevşerse açık sessizce oluşacaktı.
+- **Çözüm:** Davranış testlerinin yanına her savunma katmanını **ayrı ayrı** kontrol eden katalog
+  testleri eklendi: RLS açık mı (`pg_class.relrowsecurity`), hiç politika var mı (`pg_policies`),
+  `anon` tablo, fonksiyon ve sequence yetkisine sahip mi (`has_*_privilege`). Sonra 8 farklı bozma
+  denendi ve 8'i de yakalandı. Örnek:
+  ```
+  [function revoke removed] => SECURITY: anon can execute public.hit_rate_limit
+  ```
+- **Ders:** "Saldırı başarısız oldu" testi, **hangi** önlemin onu durdurduğunu söylemez. Katmanlı
+  savunmada (_defense in depth_) her katmanın kendi testi olmalı. Yoksa bir katman kaybolur ve
+  diğeri onu saklar.
+- **Kendin dene:** `supabase/migrations/0001_init.sql` içinden
+  `alter table public.ratings enable row level security;` satırını sil ve `pnpm db:test` çalıştır
+  (yerelde PostgreSQL gerekir).

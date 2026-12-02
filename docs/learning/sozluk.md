@@ -63,6 +63,9 @@ veri yükleyebilir" diyen güvenlik başlığı. XSS saldırılarının etkisini
 **Debounce:** Kullanıcı yazmayı bitirene kadar beklemek. Arama kutusu her tuşta değil, 300 ms
 sessizlikten sonra arar. (W §4)
 
+**Defense in depth (katmanlı savunma):** Tek bir önleme güvenmeyip birden fazla bağımsız koruma
+katmanı kullanmak. Her katmanın ayrı testi olmalı. (S-27)
+
 **Dependabot:** GitHub'ın, bağımlılıkların yeni sürümleri çıktığında otomatik PR açan botu. PR'ları
 yine de incelenmeli; büyük sürüm atlamaları bir şeyleri bozabilir.
 
@@ -104,6 +107,9 @@ gün iki kez çalışsa bile tek bildirim gitmeli. (ADR 0004)
 
 **Jitter:** Yeniden deneme bekleme süresine rastgelelik eklemek, böylece binlerce istemci aynı
 anda yeniden denemez. (Ç §4)
+
+**Migration:** Veritabanı şemasındaki bir değişikliği (tablo oluşturma, sütun ekleme) tanımlayan, sırayla
+çalıştırılan SQL dosyası. Bu projede `supabase/migrations/`.
 
 **Mock / sahte:** Testte gerçek bir bağımlılığın (API, `fetch`) yerine koyulan kontrollü sahte
 sürüm.

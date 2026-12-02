@@ -296,6 +296,48 @@ sorusunun cevabı olmayan güvenlik testi rastgeledir.
 
 ---
 
+## Oturum 4 — 2 Aralık 2026: bot PR'ları ve veritabanı şeması
+
+### Adım 1: Bot PR'ları kendiliğinden kapandı
+
+#7 saat 12:26'da merge edildi. Dependabot kendi 5 PR'ını 12:28'de, değişikliklerin `main`'de
+olduğunu görünce kapattı. 12:27'deki kontrolde açık görünmeleri sadece **iki dakika erken bakmaktan**
+kaynaklanıyordu. Elle bir şey yapmaya gerek kalmadı.
+
+**Ders:** Otomatik sistemler "hemen" değil "birazdan" çalışır. Bekleyip tekrar bakmak, hemen elle
+müdahale etmekten çoğu zaman daha doğrudur.
+
+### Adım 2: Supabase projesi
+
+Fatih Supabase'te `afterglow` projesini açtı. Arayüz ülke değil kıta sordu, bölge otomatik olarak
+**İrlanda** oldu (planda Frankfurt vardı). Avrupa içinde gecikme farkı önemsiz. Vercel'e geçince
+sunucu fonksiyonları da Dublin'e konacak ki veritabanının yanında dursun. Değişiklik
+`docs/proje-plani.md` sapmalar tablosuna yazıldı.
+
+### Adım 3: Migration'ı Supabase'e göndermeden önce yerelde test etmek
+
+Tablo tanımları (`supabase/migrations/0001_init.sql`) yazıldı. Fatih'in SQL Editor'de hata almaması
+için önce sandbox'taki **gerçek bir PostgreSQL**'de denendi. Supabase'in rolleri (`anon`,
+`authenticated`, `service_role`) ve varsayılan "her şeye izin ver" ayarları taklit edildi. Böylece
+bizim kısıtlamalarımızın o varsayılanlara rağmen çalıştığı kanıtlandı.
+
+Testler neyi kontrol ediyor?
+
+- Tarayıcı rolü hiçbir tabloyu okuyamıyor ya da yazamıyor. Biri yanlışlıkla "herkese açık" bir
+  politika eklese bile.
+- Geçersiz veri (ör. `http://` adresi, enlem 91, 6 puan) veritabanı tarafından reddediliyor.
+- Aynı gün için bildirim "kapma" işlemi sadece bir kez başarılı oluyor.
+- Migration iki kez çalıştırılınca bozulmuyor (idempotent).
+
+Testler ilk seferde geçti. Bu yüzden migration bilerek 8 farklı şekilde bozuldu. Biri yakalanmadı
+[S-27]: test doğru sonucu yanlış sebeple veriyordu. Düzeltildi, artık 8'i de yakalanıyor. Bu testler
+CI'da her PR'da gerçek bir PostgreSQL ile çalışacak (`db` işi).
+
+**Ders:** Veritabanı da kod gibi test edilir. Güvenlik kuralları "yazdım, çalışır" denerek değil,
+saldırı denenerek doğrulanır.
+
+---
+
 ## Bu oturumdan çıkan tekrar kullanılabilir yöntem: hata ayıklama döngüsü
 
 Yukarıdaki 25 sorunun neredeyse hepsi aynı döngüyle çözüldü. Bu döngüyü ezberle:
