@@ -1,0 +1,38 @@
+# Afterglow — working notes for Claude
+
+Portfolio project: sunset-quality forecaster. Zero-cost, open-source-only stack (ADR 0001).
+Engineering bar is high on purpose: strict TS, Zod at every boundary, property-based tests,
+coverage gate, CI must stay green. Run `pnpm check` before every commit.
+
+## Conventions
+
+- Conventional commits; one branch + PR per phase from Phase 2 on.
+- Code and README in English; learning notes in `docs/learning/` in Turkish.
+- Every phase ends with a learning note (concepts + exercises) and an ADR for any real decision.
+- Remote is `https://github.com/ffatihinal/Afterglow.git` (note the capital A).
+- Node fetch needs `NODE_USE_ENV_PROXY=1` in the cloud sandbox.
+
+## Model switch reminders (IMPORTANT)
+
+The default working model is **Sonnet**. At the checkpoints below, STOP and tell Fatih
+(in Turkish) to switch to **Opus** with `/model` BEFORE starting the work. Say why in one line.
+When that work is done, tell Fatih he can switch back to Sonnet.
+
+| Checkpoint                                                                                                             | Why Opus                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Phase 4: calibration (fitting weights from user ratings, ordinal logistic regression, validating against the backtest) | Statistical design; a subtle mistake silently degrades every score                                    |
+| Before Phase 3 goes live: security review of push, ICS tokens, cron endpoint, Supabase RLS, rate limiting              | Security reasoning; mistakes are costly and invisible                                                 |
+| Phase 5: DEM horizon profile / viewpoint discovery                                                                     | New, hard geometric problem                                                                           |
+| Any bug that resists two serious attempts                                                                              | Deeper debugging                                                                                      |
+| Any change to the scoring formula or weights in `packages/core/src/scoring/`                                           | The algorithm is the heart of the project; keep `docs/algorithm.md` and the property tests consistent |
+
+Sonnet is fine for: UI, map, i18n, PWA plumbing, API routes, CI/workflow tweaks, docs, tests for
+existing behaviour.
+
+## Roadmap status
+
+- [x] Phase 0 scaffold, Phase 1 core engine + backtest + docs
+- [ ] Phase 2 web MVP (Next.js): score card, map ray, 7-day view, TR/EN, a11y, E2E, rating UI
+- [ ] Phase 3 notifications (Web Push, ICS) — security review first (Opus)
+- [ ] Phase 4 calibration (Opus)
+- [ ] Phase 5 viewpoints / horizon (Opus)
