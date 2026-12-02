@@ -17,6 +17,7 @@
     "test:coverage": "pnpm -r test:coverage",
     "build": "pnpm -r build",
     "backtest": "tsx scripts/backtest.ts",
+    "e2e": "pnpm --filter @afterglow/web e2e",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
