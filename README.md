@@ -4,8 +4,10 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Will tonight's sunset be worth watching?** Afterglow scores the sunset potential of any location
-from 0 to 100, explains _why_, and (soon) tells you around midday so you can plan your evening
-around it.
+from 0 to 100, explains _why_, and can notify you at a time of your choosing (Web Push or a
+calendar feed) so you can plan your evening around it.
+
+**Live:** [afterglow-ecru-seven.vercel.app](https://afterglow-ecru-seven.vercel.app)
 
 A "sunny day" is not the same as a great sunset. The best skies need **a clear western horizon**,
 so the sun's light can get through, **and partial mid/high cloud overhead**, so there is something
@@ -40,16 +42,21 @@ the setting sun, up to 300 km away.
 | Validation  | Zod at every boundary: user input and every upstream API response                                                             |
 | Testing     | 100+ tests: unit, physical scenarios, **property-based** (fast-check), recorded fixtures, snapshots; ≥ 90 % coverage enforced |
 | Reliability | Timeouts, exponential backoff with jitter, retry only transient errors, graceful degradation                                  |
-| Security    | Least-privilege CI, CodeQL, Dependabot, blocked install scripts, no secrets in repo                                           |
+| Security    | [Threat model](docs/security/threat-model.md), server-only DB access, hashed capability tokens, least-privilege CI, CodeQL    |
+| Privacy     | No accounts, no device geolocation, locations stored at ~10 km precision, explicit consent, one-click unsubscribe             |
 | Decisions   | [Architecture Decision Records](docs/adr/)                                                                                    |
+
+How the project was planned, delivered and what was learned along the way:
+**[docs/project-history.md](docs/project-history.md)**.
 
 ## Repository layout
 
 ```
 packages/core/   pure TypeScript engine: geo, sun, weather, scoring (no framework)
 scripts/         backtest against archived forecasts
-docs/            algorithm, architecture, ADRs, learning notes
-apps/web/        Next.js app: forecast API, score card, map, 7-day view, TR/EN
+apps/web/        Next.js app: forecast API, score card, map, 7-day view, TR/EN, notifications
+supabase/        database migrations and SQL security tests
+docs/            algorithm, architecture, ADRs, threat model, deployment, project history
 ```
 
 ## Getting started
@@ -64,13 +71,16 @@ pnpm --filter @afterglow/web dev             # http://localhost:3000
 pnpm e2e                                     # build + Playwright (desktop and mobile)
 ```
 
+Production setup (Vercel, Supabase, GitHub Actions scheduler): [docs/deployment.md](docs/deployment.md).
+
 ## Roadmap
 
 - [x] Scoring engine with tests and literature review
 - [x] Backtest tool
 - [x] Web app: score card, map with the sunset ray, 7-day outlook, TR/EN, a11y-tested
-- [ ] Notifications: Web Push (PWA) and calendar (ICS) feed
-- [ ] Rating loop and weight calibration from real observations
+- [x] Notifications: Web Push (PWA) and calendar (ICS) feed, privacy page
+- [x] Rating loop: "How was it? (1–5)" after sunset
+- [ ] Weight calibration from collected ratings
 - [ ] Viewpoint discovery: OSM viewpoints and DEM horizon profiles
 
 ## License

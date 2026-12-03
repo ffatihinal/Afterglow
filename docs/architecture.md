@@ -9,11 +9,19 @@ flowchart LR
   end
   user((User)) --> web["apps/web (Next.js)<br/>score card, map, 7-day view"]
   web -->|"/api/forecast"| core
-  gha["GitHub Actions<br/>hourly cron (Phase 3)"] --> cron["/api/cron (Phase 3)"] --> core
-  cron --> push["Web Push (Phase 3)"] --> user
-  cron --> ics["ICS calendar feed (Phase 3)"] --> user
+  gha["GitHub Actions<br/>hourly cron"] --> cron["/api/cron"] --> core
+  cron --> push["Web Push"] --> user
+  user --> ics["/api/cal/&lt;token&gt;.ics<br/>calendar feed"]
+  web -->|"subscriptions, ratings"| db[("Supabase Postgres<br/>server-only access")]
+  cron --> db
+  ics --> db
   wx <--> om[("Open-Meteo")]
 ```
+
+Notifications, the calendar feed and ratings are covered by the
+[threat model](security/threat-model.md) and
+[ADR 0006](adr/0006-server-only-data-access-and-capability-tokens.md); production setup is in
+[deployment.md](deployment.md).
 
 ## Request pipeline (`forecastSunset`)
 

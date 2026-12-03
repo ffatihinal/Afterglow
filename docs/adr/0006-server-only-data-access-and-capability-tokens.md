@@ -1,6 +1,6 @@
 # 0006 — Server-only data access and capability tokens instead of accounts
 
-- Status: Proposed (to be accepted when Phase 3 ships)
+- Status: Accepted (implemented and deployed in Phase 3)
 - Date: 2026-12-02
 
 ## Context

@@ -12,3 +12,7 @@ next-env.d.ts
 *.tsbuildinfo
 test-results/
 playwright-report/
+
+# Personal working notes and local assistant preferences (kept out of the public repo)
+notes/
+CLAUDE.local.md

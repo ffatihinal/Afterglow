@@ -31,7 +31,8 @@ violations**, and an E2E test asserts the headers.
 Removing it needs per-request **nonces**, which forces every page to render dynamically and
 gives up static caching. For a read-only public site without accounts the trade-off is
 acceptable for now, and `object-src`, `base-uri`, `frame-ancestors` and a tight `connect-src`
-still block most exfiltration and framing attacks. **Revisit before Phase 3** (accounts, push
-subscriptions): the security review checkpoint in `CLAUDE.md` should evaluate nonces.
+still block most exfiltration and framing attacks. Re-evaluated before notifications shipped: since
+there are still no accounts or session cookies, the trade-off stands
+([threat model](../security/threat-model.md) §6). Revisit if accounts are ever added.
 
 The CSP is disabled in development because hot reload needs `'unsafe-eval'`.
