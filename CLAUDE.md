@@ -57,6 +57,12 @@ existing behaviour.
       (migrations 0001–0002, applied to Supabase), API routes and data layer done and verified against
       the real project (`test:integration`). Next: cron + web push + ICS + subscribe/rating UI, privacy page.
       Later: CI job running the integration test against a PostgREST service container.
+      **Status (3 Dec 2026):** all code merged to `main` (PR #8, #9), `pnpm build` and CI green. NOT yet
+      deployed: Vercel import + 7 env vars + GitHub `CRON_SECRET`/`AFTERGLOW_URL` per `docs/yayina-alma.md`.
+      Cloud sessions cannot do this (no Chrome, Actions secrets API blocked), so it runs in a LOCAL session
+      with Claude in Chrome; regenerate the secrets there, never print them in chat. After deploy: verify
+      the site, push notification on a phone, then the pending **Opus security review** (deferred by
+      Fatih's decision, still required; see table above).
 - [ ] Phase 4 calibration (Opus)
 - [ ] Phase 5 viewpoints / horizon (Opus)
 

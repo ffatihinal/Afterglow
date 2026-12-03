@@ -149,6 +149,8 @@ ileri gidebilir. (S-35)
 
 **Null:** "Değer yok / bilinmiyor". `0` ile aynı şey değildir. (S-05)
 
+**Ortam değişkeni (environment variable):** Koda dışarıdan verilen ayar ya da şifre (örn. `CRON_SECRET`). Kodun içine yazılmaz; Vercel gibi servislerin ayar ekranına girilir.
+
 **PR (Pull Request):** Bir daldaki değişikliklerin ana dala alınması için açılan inceleme
 talebi. CI genelde burada çalışır.
 
@@ -172,8 +174,12 @@ buna karşı sigortadır.
 **Release notes (sürüm notları):** Bir kütüphanenin her sürümde neyin değiştiğini anlatan notları.
 Güncellemeden önce okunur.
 
+**Remote Control / local oturum:** Bulut oturumu uzak bir makinede çalışır ve senin tarayıcına/dosyalarına erişemez. Local oturum senin bilgisayarında çalışır; Chrome eklentisini kullanabilir.
+
 **RLS (Row Level Security):** Postgres'in satır bazında erişim kuralı. Supabase'te RLS açık ve
 hiç politika yoksa, dışarıdan gelen hiçbir istek o tabloyu okuyamaz veya yazamaz.
+
+**Route (Next.js):** `src/app/api/.../route.ts` gibi bir API adresini tanımlayan dosya. Sadece `GET`, `POST` gibi izinli isimler export edilebilir [S-42].
 
 **Schema / Zod:** Verinin beklenen şeklini tanımlayan ve runtime'da doğrulayan yapı. TypeScript
 tipleri derlenince yok olur, Zod çalışırken de kontrol eder. (Ç §3)
@@ -206,6 +212,8 @@ hangi saldırıların mümkün olduğunu ve nasıl engellendiğini yazan belge. 
 
 **VAPID:** Web push bildirimlerinde sunucunun kendini tarayıcının push servisine tanıtmasını
 sağlayan anahtar çifti. Özel anahtar bir secret'tır.
+
+**Vercel:** Next.js sitelerini ücretsiz (Hobby planı) yayınlayan servis. GitHub reposunu bağlarsın, her `main` güncellemesinde siteyi yeniden kurar (deploy).
 
 **Veri minimizasyonu:** Sadece gerçekten gereken veriyi, gereken hassasiyette toplamak. Örnek: hava
 modelleri 10 km çözünürlükteyken konumu 1 km hassasiyetle saklamamak.

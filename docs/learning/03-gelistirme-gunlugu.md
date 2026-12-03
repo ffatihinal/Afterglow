@@ -464,7 +464,28 @@ Sorunlar: tekrarlanamayan bir test hatası [S-39], aynı yapılandırma hatasın
 
 Canlıya almadan önce `pnpm build` çalıştırıldı ve Vercel'de de patlayacak bir hata bulundu [S-42];
 düzeltildi. Arayüz ilk kez ekran görüntüsüyle görüldü (hava servisi sandbox'ta engelli olduğundan
-test verisiyle).
+test verisiyle; harita da aynı sebeple boştu, canlıda dolması beklenir).
+
+Sırayla yapılanlar:
+
+1. Canlıya çıkış öncesi zorunlu Opus güvenlik incelemesi (push, ICS token, cron, RLS, rate limit)
+   `CLAUDE.md`'de duruyordu. Bunun yapılmadığı fark edildi; Fatih "Sonnet ile devam" dedi ve inceleme
+   **canlıya aldıktan sonraya ertelendi**. Bu açık bir risk: yapılması gerekiyor.
+2. Düzeltme için PR #9 açıldı. CI'da iki şey oldu: not dosyası Prettier'a takıldı [S-43]; e2e işi
+   GitHub makinesinde npm zaman aşımı yüzünden hiç başlamadı (geçici altyapı sorunu, işi yeniden
+   çalıştırınca geçti). Beş kontrol yeşil olunca PR merge edildi (`7739f20`).
+3. Gizli değerler (`RATE_LIMIT_SALT`, `CRON_SECRET`, VAPID çifti) üretildi, bulut oturumunun geçici
+   klasöründe bir dosyaya yazıldı (sohbete yazılmadı). Bu dosya yeni oturumda kullanılmayacak; orada
+   yeniden üretilecek.
+4. **Bulut oturumunun sınırı:** GitHub'ın Actions secret/variable yolu bu ortamdan proxy tarafından
+   engelli (403); Vercel için araç yok; Chrome eklentisi bulut oturumuna bağlanamıyor (Remote
+   Control listesinde Afterglow klasörü de yok). Yani Vercel ve GitHub ayarları bulutta
+   yapılamıyor.
+5. **Karar:** Canlıya alma işi, Fatih'in bilgisayarında çalışan **local** bir oturumda, Chrome
+   eklentisiyle yapılacak. Önce repo masaüstüne klonlanır, oturum o klasörde açılır.
+
+Çıkan ders: "AI her şeyi yapsın" hedefi için önce **AI'ın hangi araçlara erişebildiğini** kontrol
+et. Bulut oturumu ≠ senin tarayıcın. Erişim yoksa işi erişimi olan yere taşı.
 
 ## Bu oturumdan çıkan tekrar kullanılabilir yöntem: hata ayıklama döngüsü
 
