@@ -694,4 +694,3 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 - **Çözüm:** `export` kaldırıldı.
 - **Ders:** Testlerin geçmesi build'in geçeceği anlamına gelmez; canlıya almadan önce `build` çalıştır.
 - **Kendin dene:** Bir route dosyasına `export const x = 1` ekleyip `pnpm build` çalıştır.
-
