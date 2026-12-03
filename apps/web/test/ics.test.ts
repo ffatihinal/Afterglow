@@ -6,7 +6,7 @@ const octets = (s: string) => new TextEncoder().encode(s).length;
 const unfold = (s: string) => s.replace(/\r\n /g, '');
 
 // Written with character codes on purpose: an earlier version wrote the expected value with
-// the same (broken) backslash literal as the code, so code and test were wrong together (S-36).
+// the same (broken) backslash literal as the code, so code and test were wrong together.
 const BS = 92;
 const codes = (s: string) => Array.from(s, (c) => c.charCodeAt(0));
 

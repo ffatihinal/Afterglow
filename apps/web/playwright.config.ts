@@ -17,7 +17,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         launchOptions: {
-          // Locally the sandbox ships a pre-installed Chromium; CI downloads its own.
+          // Set CHROMIUM_PATH to use a pre-installed Chromium locally; CI downloads its own.
           ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
           args: [
             '--use-gl=angle',

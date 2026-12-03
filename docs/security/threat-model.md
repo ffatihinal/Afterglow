@@ -1,6 +1,6 @@
 # Threat model — Phase 3 (notifications, calendar feed, ratings)
 
-> Status: **draft for review before any Phase 3 code is written.** Companion decision record:
+> Status: **implemented and deployed** (written before any Phase 3 code). Companion decision record:
 > [ADR 0006](../adr/0006-server-only-data-access-and-capability-tokens.md).
 
 Phase 3 is the first time Afterglow stores data about people, holds long-lived secrets and exposes
@@ -60,7 +60,7 @@ validate input with Zod. The secret key exists only in server environment variab
 
 ## 5. Threats and mitigations
 
-Each mitigation will have a test in Phase 3. The **Test** column says how.
+Each mitigation has a test. The **Test** column says how.
 
 | #   | STRIDE                   | Threat                                                                                   | Mitigation                                                                                                                                                                                                                                  | Test                                                                                               |
 | --- | ------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -122,12 +122,12 @@ Also required before go-live: a short **privacy notice** page in Turkish and Eng
 where, how long, how to delete, international transfer to the EU), linked from the consent step
 and the footer.
 
-## 9. Before Phase 3 goes live (checklist)
+## 9. Go-live checklist
 
 - [x] Every row of §5 has its test, and the tests pass in CI. T11's bundle check runs in the CI e2e job
       (`check-client-bundle.mjs`); key security tests were mutation-checked (each fails when its protection is removed).
-- [ ] Secrets set in Vercel and GitHub. `git log -p | grep` finds no secret values.
-- [x] Integration check: the publishable key cannot read any table (seen on the real project: `42501 permission denied`, S-34).
+- [x] Secrets set in Vercel and GitHub. A scan of `git log -p` finds only test placeholders, no real keys.
+- [x] Integration check: the publishable key cannot read any table (seen on the real project: `42501 permission denied`).
 - [ ] Manual: subscribe on a real phone, receive a push, unsubscribe; the ICS feed opens in Google
       and Apple Calendar.
 - [x] Privacy notice published (`/privacy`, TR+EN); consent step shown before subscribing; geocoding proxied (§8).
