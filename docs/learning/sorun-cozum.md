@@ -681,3 +681,16 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 - **Çözüm:** Mock gerçek `default`'tan kuruldu ve tipi açıkça yazıldı
   (`WebPush & { default: WebPush }`).
 - **Ders:** Bir kütüphaneyi taklit ederken (mock) onun **gerçek** şeklini kopyala, tahmin etme.
+
+### S-42 — Vitest geçti ama `next build` kırıldı: route dosyasından fazladan export
+
+- **Belirti:**
+  ```
+  Type error: Route "src/app/api/subscriptions/test/route.ts" does not match the required types of a Next.js Route.
+    "TEST_LIMIT_PER_HOUR" is not a valid Route export field.
+  ```
+  Testler yeşildi; hata canlıya almadan önce yerelde `pnpm build` çalıştırınca çıktı.
+- **Kök neden:** Next.js route dosyalarında sadece `GET`/`POST` gibi izinli isimler export edilebilir. Bir sabit gereksiz yere `export` edilmişti.
+- **Çözüm:** `export` kaldırıldı.
+- **Ders:** Testlerin geçmesi build'in geçeceği anlamına gelmez; canlıya almadan önce `build` çalıştır.
+- **Kendin dene:** Bir route dosyasına `export const x = 1` ekleyip `pnpm build` çalıştır.
