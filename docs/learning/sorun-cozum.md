@@ -694,3 +694,16 @@ _Çözüm_, _Ders_ (genellenebilir kural) ve mümkünse _Kendin dene_.
 - **Çözüm:** `export` kaldırıldı.
 - **Ders:** Testlerin geçmesi build'in geçeceği anlamına gelmez; canlıya almadan önce `build` çalıştır.
 - **Kendin dene:** Bir route dosyasına `export const x = 1` ekleyip `pnpm build` çalıştır.
+
+### S-43 — CI kırmızı: kendi yazdığım not dosyası Prettier'a takıldı
+
+- **Belirti:**
+  ```
+  [warn] docs/learning/sorun-cozum.md
+  [warn] Code style issues found in the above file. Run Prettier with --write to fix.
+  ELIFECYCLE  Command failed with exit code 1.
+  ```
+- **Kök neden:** `pnpm check` kod düzeltmesinden sonra çalıştırıldı, ama öğrenme notları ondan sonra eklendi. Not dosyası biçimlendirilmeden commitlendi.
+- **Çözüm:** `pnpm exec prettier --write` ile biçimlendirilip tekrar pushlandı.
+- **Ders:** `pnpm check` en son değişiklikten SONRA çalışmalı. Not dosyaları da denetime dahil.
+- **Kendin dene:** `sorun-cozum.md`'ye bilerek bir fazla boşluk koy, `pnpm format:check` çalıştır.
