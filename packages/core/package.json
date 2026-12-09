@@ -19,7 +19,7 @@
     "fixtures:record": "tsx test/record-fixtures.ts"
   },
   "dependencies": {
-    "suncalc": "^1.9.0",
+    "suncalc": "^2.1.4",
     "zod": "^3.25.76"
   },
   "devDependencies": {
