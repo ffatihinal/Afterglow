@@ -3,12 +3,14 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { ConsentBanner } from '@/components/ConsentBanner';
 import { LocationSearch } from '@/components/LocationSearch';
 import { NotifyPanel } from '@/components/NotifyPanel';
 import { RatingPrompt } from '@/components/RatingPrompt';
 import { ScoreCard } from '@/components/ScoreCard';
 import { WeekStrip } from '@/components/WeekStrip';
 import type { StoredSub } from '@/lib/push-client';
+import { readConsent, saveConsent, trackClientErrors, trackView } from '@/lib/analytics';
 import { addDays, todayIn, weekFrom } from '@/lib/dates';
 import { DEFAULT_PLACE, type Place } from '@/lib/geocode';
 import { detectLang, LANGS, messages, type Lang } from '@/lib/i18n';
@@ -24,12 +26,18 @@ export default function Home() {
   const [selected, setSelected] = useState<string | undefined>(undefined);
   const [reload, setReload] = useState(0);
   const [sub, setSub] = useState<StoredSub | undefined>(undefined);
+  const [askConsent, setAskConsent] = useState(false);
 
   // Restore preferences after hydration (reading storage during render would mismatch SSR).
   useEffect(() => {
-    setLang(readJson('afterglow.lang', langSchema) ?? detectLang(navigator.language));
+    const initialLang = readJson('afterglow.lang', langSchema) ?? detectLang(navigator.language);
+    setLang(initialLang);
     const saved = readJson('afterglow.place', placeSchema);
     if (saved) setPlace(saved);
+    setAskConsent(readConsent() === undefined);
+    // The default city is not something the visitor asked for, so it is not counted as a query.
+    trackView(initialLang, saved);
+    return trackClientErrors();
   }, []);
 
   useEffect(() => {
@@ -48,6 +56,7 @@ export default function Home() {
     setPlace(p);
     setSelected(undefined);
     writeJson('afterglow.place', p);
+    trackView(lang, p);
   };
   const chooseLang = (l: Lang) => {
     setLang(l);
@@ -133,8 +142,29 @@ export default function Home() {
       <NotifyPanel t={t} lang={lang} place={place} onSubscriptionChange={setSub} />
 
       <footer className="foot">
-        {t.footerData} · <Link href="/privacy">{t.privacyLink}</Link>
+        {t.footerData} · <Link href="/privacy">{t.privacyLink}</Link> ·{' '}
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            setAskConsent(true);
+          }}
+        >
+          {t.countingSettings}
+        </button>
       </footer>
+
+      {askConsent && (
+        <ConsentBanner
+          t={t}
+          onChoose={(choice) => {
+            saveConsent(choice);
+            setAskConsent(false);
+            // Re-send so this visit moves to the lasting id; the query is not counted again.
+            if (choice === 'yes') trackView(lang);
+          }}
+        />
+      )}
     </main>
   );
 }

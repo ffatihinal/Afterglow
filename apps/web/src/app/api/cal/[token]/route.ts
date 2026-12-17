@@ -5,6 +5,7 @@ import { messages } from '@/lib/i18n';
 import { getContext } from '@/server/context';
 import { buildCalendar, type IcsEvent } from '@/server/ics';
 import { localParts } from '@/server/local-time';
+import { measured } from '@/server/metrics';
 import { hashToken, tokenSchema } from '@/server/tokens';
 
 export const runtime = 'nodejs';
@@ -37,7 +38,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
   const days = Array.from({ length: DAYS }, (_, i) => addDays(today, i));
   const forecasts = await Promise.all(
     days.map((date) =>
-      forecastSunset({ lat: sub.lat, lon: sub.lon, date }).catch((): SunsetForecast | null => null),
+      measured('forecast', () => forecastSunset({ lat: sub.lat, lon: sub.lon, date })).catch(
+        (): SunsetForecast | null => null,
+      ),
     ),
   );
 

@@ -21,14 +21,24 @@ export default function PrivacyPage() {
         <h1 id="tr-title">Gizlilik</h1>
         <p>
           Afterglow ücretsiz, ticari olmayan bir hobi projesidir. Hesap, e-posta, isim veya telefon
-          numarası istemez; reklam ya da analiz takibi kullanmaz.
+          numarası istemez; reklam ya da üçüncü taraf analiz aracı kullanmaz.
+        </p>
+        <h2>Ziyaret sayımı</h2>
+        <p>
+          Siteyi kaç kişinin kullandığını görmek için kendi sunucumuzda şunları sayarız: ziyaret
+          günü, sorgu sayısı, cihaz türü (telefon/bilgisayar) ve dil. Sorgulanan yerler (~10 km)
+          ayrıca, kişiyle ilişkilendirilmeden sayılır. IP adresin saklanmaz; aynı gün içinde iki kez
+          sayılmaman için IP ve tarayıcı bilginden geri çevrilemez bir özet üretilir ve bu özet
+          ertesi gün değişir. Sorduğumuz banta “Evet” dersen tarayıcında rastgele bir kimlik
+          saklanır ve sonraki gelişlerini tanırız; istediğin an sayfanın altındaki “Sayım tercihi”
+          ile geri alabilirsin. Kayıtlar en fazla 13 ay tutulur.
         </p>
         <h2>Bildirimleri açmazsan</h2>
         <p>
-          Seçtiğin yer sadece o anki tahmini hesaplamak için sunucumuza gelir ve saklanmaz. Hava
-          durumu servisine (Open-Meteo) giden istekleri senin adına sunucumuz yapar; senin IP
-          adresin onlara gitmez. Yer aramaları da sunucumuz üzerinden yapılır. Cihazının GPS konumu
-          hiçbir zaman kullanılmaz.
+          Seçtiğin yer o anki tahmini hesaplamak için sunucumuza gelir ve seninle ilişkilendirilerek
+          saklanmaz. Hava durumu servisine (Open-Meteo) giden istekleri senin adına sunucumuz yapar;
+          senin IP adresin onlara gitmez. Yer aramaları da sunucumuz üzerinden yapılır. Cihazının
+          GPS konumu hiçbir zaman kullanılmaz.
         </p>
         <h2>Bildirimleri açarsan</h2>
         <ul>
@@ -74,9 +84,9 @@ export default function PrivacyPage() {
         </ul>
         <h2>Cihazında saklananlar</h2>
         <p>
-          Dil tercihin, son seçtiğin yer ve bildirim ayarlarını yönetmeye yarayan anahtar
-          tarayıcının yerel depolamasında durur. Bunlar sitenin çalışması için gereklidir; çerez ya
-          da takip amaçlı kullanılmaz.
+          Dil tercihin, son seçtiğin yer, sayım tercihin ve bildirim ayarlarını yönetmeye yarayan
+          anahtar tarayıcının yerel depolamasında durur. Bunlar sitenin çalışması için gereklidir.
+          Rastgele ziyaretçi kimliği yalnızca izin verirsen saklanır. Çerez kullanılmaz.
         </p>
         <h2>Hakların</h2>
         <p>
@@ -92,14 +102,25 @@ export default function PrivacyPage() {
         <h1 id="en-title">Privacy</h1>
         <p>
           Afterglow is a free, non-commercial hobby project. It asks for no account, e-mail, name or
-          phone number, and uses no advertising or analytics trackers.
+          phone number, and uses no advertising or third-party analytics trackers.
+        </p>
+        <h2>Visit counting</h2>
+        <p>
+          To see how many people use the site, our own server counts the day of a visit, the number
+          of queries, the device type (phone or computer) and the language. Queried places (~10 km)
+          are counted separately and are not linked to a person. Your IP address is not stored; so
+          that you are not counted twice on one day, an irreversible digest is made from your IP and
+          browser details, and it changes the next day. If you answer “Yes” to our banner, a random
+          id is kept in your browser so that later visits are recognised; you can withdraw this at
+          any time with “Counting preference” at the bottom of the page. Records are kept for at
+          most 13 months.
         </p>
         <h2>If you do not turn on alerts</h2>
         <p>
-          The place you choose reaches our server only to compute that forecast and is not stored.
-          Our server calls the weather service (Open-Meteo) on your behalf, so your IP address is
-          not sent to it; place searches go through our server too. Your device’s GPS location is
-          never used.
+          The place you choose reaches our server to compute that forecast and is not stored in
+          connection with you. Our server calls the weather service (Open-Meteo) on your behalf, so
+          your IP address is not sent to it; place searches go through our server too. Your device’s
+          GPS location is never used.
         </p>
         <h2>If you turn on alerts</h2>
         <ul>
@@ -141,9 +162,9 @@ export default function PrivacyPage() {
         </ul>
         <h2>Stored on your device</h2>
         <p>
-          Your language, last chosen place and the key that manages your alerts are kept in your
-          browser’s local storage. They are necessary for the site to work and are not used for
-          cookies or tracking.
+          Your language, last chosen place, counting preference and the key that manages your alerts
+          are kept in your browser’s local storage; they are necessary for the site to work. The
+          random visitor id is kept only if you agree. No cookies are used.
         </p>
         <h2>Your rights</h2>
         <p>

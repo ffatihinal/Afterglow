@@ -11,3 +11,4 @@ Short documents that capture an important decision, its context and its conseque
 | [0004](0004-scheduler-on-github-actions.md)                   | Hourly scheduler on GitHub Actions, not Vercel Cron            | Accepted |
 | [0005](0005-csp-and-security-headers.md)                      | CSP and security headers                                       | Accepted |
 | [0006](0006-server-only-data-access-and-capability-tokens.md) | Server-only data access, capability tokens instead of accounts | Accepted |
+| [0007](0007-first-party-usage-statistics.md)                  | First-party usage statistics, opt-in visitor id                | Accepted |

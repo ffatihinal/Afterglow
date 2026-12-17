@@ -56,6 +56,55 @@ export interface RatingInput {
   lon: number;
 }
 
+export interface TrackedEvent {
+  day: string;
+  visitor: Buffer;
+  persistent: boolean;
+  /** Day-only digest to merge into `visitor` (the visitor has just agreed to a lasting id). */
+  replace: Buffer | null;
+  device: 'mobile' | 'desktop';
+  lang: 'tr' | 'en';
+  place: { name: string; lat: number; lon: number } | null;
+}
+
+const count = z.coerce.number();
+const breakdown = z.array(z.object({ key: z.string(), n: count }));
+
+export const adminStatsSchema = z.object({
+  visitors: z.object({
+    total: count,
+    today: count,
+    week: count,
+    month: count,
+    returning: count,
+    newToday: count,
+    returningToday: count,
+    identified: count,
+  }),
+  queries: z.object({ total: count, today: count }),
+  daily: z.array(z.object({ day: z.string(), visitors: count, queries: count })),
+  topVisitors: z.array(
+    z.object({
+      days: count,
+      queries: count,
+      lastDay: z.string(),
+      persistent: z.boolean(),
+      device: z.string(),
+    }),
+  ),
+  places: z.array(z.object({ name: z.string(), lat: count, lon: count, hits: count })),
+  devices: breakdown,
+  langs: breakdown,
+  counters: z.array(
+    z.object({ metric: z.string(), today: count, month: count, total: count, totalMs: count }),
+  ),
+  jobs: z.array(z.object({ ranAt: z.string(), summary: z.record(z.unknown()) })),
+  ratings: z.array(z.object({ rating: count, n: count, avgScore: count })),
+  subscriptions: count,
+  databaseBytes: count,
+});
+export type AdminStats = z.infer<typeof adminStatsSchema>;
+
 export interface Db {
   /** Inserts; an existing row with the same push endpoint is replaced (device re-subscribed). */
   upsertSubscription(input: SubscriptionInput): Promise<string>;
@@ -71,6 +120,10 @@ export interface Db {
   claimNotification(id: string, localDate: string): Promise<boolean>;
   setFailureCount(id: string, count: number): Promise<void>;
   listSubscriptions(offset: number, limit: number): Promise<SubscriptionRow[]>;
+  trackEvent(event: TrackedEvent): Promise<void>;
+  bumpCounter(day: string, metric: string, ms: number): Promise<void>;
+  addJobRun(summary: Record<string, unknown>): Promise<void>;
+  adminStats(today: string): Promise<AdminStats>;
 }
 
 export class DbError extends Error {
@@ -249,6 +302,37 @@ export function createSupabaseDb(opts: SupabaseDbOptions): Db {
         params: { select: ROW_COLUMNS, order: 'id', offset: String(offset), limit: String(limit) },
       });
       return rows(body);
+    },
+
+    async trackEvent(e) {
+      await call('POST', 'rpc/track_event', {
+        body: {
+          p_day: e.day,
+          p_visitor: toByteaHex(e.visitor),
+          p_persistent: e.persistent,
+          p_replace: e.replace ? toByteaHex(e.replace) : null,
+          p_device: e.device,
+          p_lang: e.lang,
+          p_name: e.place?.name ?? null,
+          p_lat: e.place?.lat ?? null,
+          p_lon: e.place?.lon ?? null,
+        },
+      });
+    },
+
+    async bumpCounter(day, metric, ms) {
+      await call('POST', 'rpc/bump_counter', {
+        body: { p_day: day, p_metric: metric, p_ms: Math.round(ms) },
+      });
+    },
+
+    async addJobRun(summary) {
+      await call('POST', 'rpc/add_job_run', { body: { p_summary: summary } });
+    },
+
+    async adminStats(today) {
+      const { body } = await call('POST', 'rpc/admin_stats', { body: { p_today: today } });
+      return adminStatsSchema.parse(body);
     },
   };
 }

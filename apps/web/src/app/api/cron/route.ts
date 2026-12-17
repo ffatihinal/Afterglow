@@ -1,6 +1,7 @@
 import { forecastSunset } from '@afterglow/core';
 import { getContext } from '@/server/context';
 import { fail, jsonNoStore } from '@/server/http';
+import { measured, record } from '@/server/metrics';
 import { runNotifications } from '@/server/notify';
 import { createPushSender } from '@/server/push';
 import { bearer, secretsEqual } from '@/server/tokens';
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     db: ctx.db,
     now: new Date(),
     forecast: async (lat, lon, date) => {
-      const f = await forecastSunset({ lat, lon, date });
+      const f = await measured('forecast', () => forecastSunset({ lat, lon, date }));
       return {
         score: f.result.score,
         label: f.result.label,
@@ -39,5 +40,6 @@ export async function POST(request: Request) {
   });
   // Counts only: no identifiers or locations in the response or logs.
   console.warn('notify run', JSON.stringify(summary));
+  record((db) => db.addJobRun({ ...summary }));
   return jsonNoStore(summary);
 }
