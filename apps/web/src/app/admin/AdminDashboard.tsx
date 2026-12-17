@@ -18,6 +18,8 @@ const ERRORS: Record<number, string> = {
 };
 
 const METRICS: Record<string, string> = {
+  pageview: 'Sayfa görüntülenmesi (herkes)',
+  query_anon: 'Sorgu (kimliksiz)',
   forecast: 'Tahmin',
   forecast_error: 'Tahmin hatası',
   geocode: 'Yer arama',

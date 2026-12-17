@@ -10,12 +10,29 @@ import { readJson, writeJson } from './storage';
 export type Consent = 'yes' | 'no';
 
 const CONSENT = 'afterglow.consent';
+const CONSENT_AT = 'afterglow.consent_at';
+/** A "yes" is asked again after a year. */
+const CONSENT_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 const VISITOR = 'afterglow.visitor';
 
-export const readConsent = (): Consent | undefined => readJson(CONSENT, z.enum(['yes', 'no']));
+export function readConsent(): Consent | undefined {
+  const choice = readJson(CONSENT, z.enum(['yes', 'no']));
+  if (choice !== 'yes') return choice;
+  const at = readJson(CONSENT_AT, z.number());
+  if (at === undefined) {
+    writeJson(CONSENT_AT, Date.now()); // saved by an earlier version: the year starts now
+    return choice;
+  }
+  if (Date.now() - at > CONSENT_MAX_AGE_MS) {
+    saveConsent('no'); // expired: forget the id and ask again
+    return undefined;
+  }
+  return choice;
+}
 
 export function saveConsent(choice: Consent): void {
   writeJson(CONSENT, choice);
+  writeJson(CONSENT_AT, Date.now());
   if (choice === 'no') {
     try {
       window.localStorage.removeItem(VISITOR);

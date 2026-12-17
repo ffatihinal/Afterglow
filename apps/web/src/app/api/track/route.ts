@@ -34,7 +34,10 @@ const eventSchema = z.discriminatedUnion('type', [
 const digest = (...parts: string[]) =>
   createHash('sha256').update(parts.join('\u0000'), 'utf8').digest();
 
-/** Visit and query counting (ADR 0007). The IP and user agent are hashed here, never stored. */
+/**
+ * Visit and query counting (ADR 0007). Visitors are identified only after they agreed; everyone
+ * else only moves anonymous totals. The IP and user agent are hashed here, never stored.
+ */
 export async function POST(request: Request) {
   const ctx = getContext();
   if (!ctx) return noContent();
@@ -66,14 +69,24 @@ export async function POST(request: Request) {
     return noContent();
   }
 
-  const today = digest(salt, 'day', date, ip, agent);
   const { visitorId, place } = event;
+  // Aggregate counts carry no identifier, so they are kept for everyone.
+  record((db) => db.bumpCounter(date, 'pageview', 0));
+  if (place) record((db) => db.bumpCounter(date, `hour_${String(hour).padStart(2, '0')}`, 0));
+
+  // Without the visitor's agreement nothing identifying is derived from the request (ADR 0007).
+  if (!visitorId) {
+    if (place) record((db) => db.bumpCounter(date, 'query_anon', 0));
+    return noContent();
+  }
+
+  const today = digest(salt, 'day', date, ip, agent);
   record((db) =>
     db.trackEvent({
       day: date,
-      visitor: visitorId ? digest(salt, 'visitor', visitorId) : today,
-      persistent: visitorId !== undefined,
-      replace: visitorId ? today : null,
+      visitor: digest(salt, 'visitor', visitorId),
+      persistent: true,
+      replace: today,
       device: /Mobi|Android|iPhone|iPad/.test(agent) ? 'mobile' : 'desktop',
       lang: event.lang,
       place: place
@@ -81,6 +94,5 @@ export async function POST(request: Request) {
         : null,
     }),
   );
-  if (place) record((db) => db.bumpCounter(date, `hour_${String(hour).padStart(2, '0')}`, 0));
   return noContent();
 }
