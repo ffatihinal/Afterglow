@@ -25,13 +25,17 @@ export default function PrivacyPage() {
         </p>
         <h2>Ziyaret sayımı</h2>
         <p>
-          Siteyi kaç kişinin kullandığını görmek için kendi sunucumuzda şunları sayarız: ziyaret
-          günü, sorgu sayısı, cihaz türü (telefon/bilgisayar) ve dil. Sorgulanan yerler (~10 km)
-          ayrıca, kişiyle ilişkilendirilmeden sayılır. IP adresin saklanmaz; aynı gün içinde iki kez
-          sayılmaman için IP ve tarayıcı bilginden geri çevrilemez bir özet üretilir ve bu özet
-          ertesi gün değişir. Sorduğumuz banta “Evet” dersen tarayıcında rastgele bir kimlik
-          saklanır ve sonraki gelişlerini tanırız; istediğin an sayfanın altındaki “Sayım tercihi”
-          ile geri alabilirsin. Kayıtlar en fazla 13 ay tutulur.
+          Siteyi kaç kişinin kullandığını görmek için kendi sunucumuzda sayım yaparız. İzin
+          vermezsen ya da soruyu yanıtlamazsan yalnızca kimliksiz toplamlar artar (sayfa
+          görüntülenmesi, sorgu sayısı); IP adresin ve tarayıcı bilgin bunun için kullanılmaz ve
+          saklanmaz. Sorduğumuz banta “Evet” dersen tarayıcında rastgele bir kimlik saklanır; bu
+          kimliğin geri çevrilemez özetiyle gün, sorgu sayısı, cihaz türü (telefon/bilgisayar) ve
+          dil kaydedilir, böylece tekrar gelenleri ayırt ederiz. Sorgulanan yerler (~10 km) sadece
+          “Evet” diyenler için ve kişiyle ilişkilendirilmeden sayılır. Hukuki dayanak açık rızandır;
+          istediğin an sayfanın altındaki “Sayım tercihi” ile geri alabilirsin ve kimliğin
+          tarayıcından silinir. “Evet” yanıtın bir yıl sonra yeniden sorulur. Kayıtlar en fazla 13
+          ay tutulur. Kötüye kullanımı sınırlamak için isteklerin IP adresinin geri çevrilemez özeti
+          saatlik sınır için kısa süre tutulur.
         </p>
         <h2>Bildirimleri açmazsan</h2>
         <p>
@@ -106,14 +110,17 @@ export default function PrivacyPage() {
         </p>
         <h2>Visit counting</h2>
         <p>
-          To see how many people use the site, our own server counts the day of a visit, the number
-          of queries, the device type (phone or computer) and the language. Queried places (~10 km)
-          are counted separately and are not linked to a person. Your IP address is not stored; so
-          that you are not counted twice on one day, an irreversible digest is made from your IP and
-          browser details, and it changes the next day. If you answer “Yes” to our banner, a random
-          id is kept in your browser so that later visits are recognised; you can withdraw this at
-          any time with “Counting preference” at the bottom of the page. Records are kept for at
-          most 13 months.
+          To see how many people use the site, our own server counts visits. If you decline or do
+          not answer, only totals without any identifier go up (page views, number of queries); your
+          IP address and browser details are not used for this and are not stored. If you answer
+          “Yes” to our banner, a random id is kept in your browser; an irreversible digest of it is
+          stored with the day, the number of queries, the device type (phone or computer) and the
+          language, so that returning visitors can be told apart. Queried places (~10 km) are
+          counted only for people who said “Yes”, and are not linked to a person. The legal basis is
+          your consent; you can withdraw it at any time with “Counting preference” at the bottom of
+          the page, and the id is removed from your browser. A “Yes” is asked again after one year.
+          Records are kept for at most 13 months. To limit abuse, an irreversible digest of a
+          request's IP address is held briefly for an hourly rate limit.
         </p>
         <h2>If you do not turn on alerts</h2>
         <p>

@@ -57,21 +57,21 @@ beforeEach(() => {
 });
 
 describe('POST /api/track', () => {
-  it('counts an anonymous view without keeping the IP, at ~10 km', async () => {
+  it('derives no identifier without agreement, only anonymous totals', async () => {
     expect((await send(view)).status).toBe(204);
-    const [e] = db.events;
-    expect(e).toMatchObject({ persistent: false, replace: null, device: 'mobile' });
-    expect(e?.place).toEqual({ name: 'Ankara', lat: 39.9, lon: 32.9 });
-    expect(JSON.stringify(e)).not.toContain('203.0.113.7');
+    expect(db.events).toHaveLength(0);
+    expect(db.counters.filter((c) => c.metric === 'pageview')).toHaveLength(1);
+    expect(db.counters.filter((c) => c.metric === 'query_anon')).toHaveLength(1);
   });
 
-  it('uses a lasting digest once an id is sent, replacing the day-only one', async () => {
-    await send(view);
-    await send({ type: 'view', lang: 'tr', visitorId: id });
-    const [anonymous, known] = db.events;
-    expect(known?.persistent).toBe(true);
-    expect(known?.replace).toEqual(anonymous?.visitor);
-    expect(known?.visitor.toString('hex')).not.toContain(id.replaceAll('-', ''));
+  it('identifies a visitor with a lasting digest once an id is sent, at ~10 km', async () => {
+    await send({ ...view, visitorId: id });
+    const [e] = db.events;
+    expect(e).toMatchObject({ persistent: true, device: 'mobile' });
+    expect(e?.place).toEqual({ name: 'Ankara', lat: 39.9, lon: 32.9 });
+    expect(e?.visitor.toString('hex')).not.toContain(id.replaceAll('-', ''));
+    expect(JSON.stringify(e)).not.toContain('203.0.113.7');
+    expect(db.counters.filter((c) => c.metric === 'pageview')).toHaveLength(1);
   });
 
   it('ignores bots and rejects unknown fields', async () => {
