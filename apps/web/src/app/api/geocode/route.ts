@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { parseGeocode } from '@/lib/geocode';
+import { measured } from '@/server/metrics';
 import { geocodeQuerySchema } from '@/server/schemas';
 
 export const runtime = 'nodejs';
@@ -23,8 +24,11 @@ export async function GET(request: Request) {
   upstream.searchParams.set('format', 'json');
 
   try {
-    const res = await fetch(upstream, { signal: AbortSignal.timeout(6000) });
-    if (!res.ok) throw new Error(`upstream ${res.status}`);
+    const res = await measured('geocode', async () => {
+      const r = await fetch(upstream, { signal: AbortSignal.timeout(6000) });
+      if (!r.ok) throw new Error(`upstream ${r.status}`);
+      return r;
+    });
     const places = parseGeocode(await res.json());
     return NextResponse.json(
       { places },

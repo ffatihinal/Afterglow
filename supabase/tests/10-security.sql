@@ -173,6 +173,49 @@ begin
 end $$;
 
 reset role;
+
+-- ------------------------------------------- analytics tables (migration 0003): locked and correct
+do $$
+declare t text; r text;
+begin
+  foreach t in array array['visits', 'place_counts', 'counters', 'job_runs'] loop
+    if not (select relrowsecurity from pg_class where oid = ('public.' || t)::regclass) then
+      raise exception 'SECURITY: RLS is not enabled on public.%', t;
+    end if;
+    foreach r in array array['anon', 'authenticated'] loop
+      if has_table_privilege(r, 'public.' || t, 'select,insert,update,delete,truncate,references,trigger') then
+        raise exception 'SECURITY: % has a privilege on public.%', r, t;
+      end if;
+    end loop;
+  end loop;
+  foreach r in array array['anon', 'authenticated'] loop
+    perform test.assert_denied(r, 'select public.admin_stats(current_date)');
+    perform test.assert_denied(r, $q$select public.bump_counter(current_date, 'x', 1)$q$);
+    perform test.assert_denied(r, $q$select public.add_job_run('{}')$q$);
+  end loop;
+end $$;
+
+set local role service_role;
+do $$
+declare s jsonb;
+begin
+  -- Day one: anonymous, then the same visitor agrees to a lasting id: counted once, query kept.
+  perform public.track_event('2026-12-01', sha256('anon'), false, null, 'mobile', 'tr', 'Ankara', 39.9, 32.9);
+  perform public.track_event('2026-12-01', sha256('me'), true, sha256('anon'), 'mobile', 'tr', null, null, null);
+  -- Day two: the same id returns and queries again.
+  perform public.track_event('2026-12-02', sha256('me'), true, null, 'mobile', 'tr', 'Ankara', 39.9, 32.9);
+  perform public.bump_counter('2026-12-02', 'forecast', 100);
+  perform public.bump_counter('2026-12-02', 'forecast', 300);
+  perform public.add_job_run('{"notified": 1}');
+  s := public.admin_stats('2026-12-02');
+  if (s->'visitors'->>'total')::int <> 1 or (s->'visitors'->>'returning')::int <> 1
+     or (s->'queries'->>'total')::int <> 2 or (s->'topVisitors'->0->>'queries')::int <> 2
+     or (s->'counters'->0->>'totalMs')::int <> 400 then
+    raise exception 'INTEGRITY: unexpected statistics: %', s;
+  end if;
+end $$;
+
+reset role;
 rollback;
 
 select 'ALL SECURITY AND INTEGRITY CHECKS PASSED' as result;

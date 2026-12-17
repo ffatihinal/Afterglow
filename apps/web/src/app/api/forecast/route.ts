@@ -8,6 +8,7 @@ import {
 import { NextResponse } from 'next/server';
 import type { ApiError, ForecastDto } from '@/lib/api';
 import { toMapPoints } from '@/lib/points';
+import { measured } from '@/server/metrics';
 
 export const runtime = 'nodejs';
 
@@ -27,7 +28,9 @@ export async function GET(request: Request) {
   const { lat, lon, date } = parsed.data;
 
   try {
-    const f = await forecastSunset({ lat: round2(lat), lon: round2(lon), date });
+    const f = await measured('forecast', () =>
+      forecastSunset({ lat: round2(lat), lon: round2(lon), date }),
+    );
     const body: ForecastDto = {
       date,
       sunsetIso: f.sun.sunset.toISOString(),

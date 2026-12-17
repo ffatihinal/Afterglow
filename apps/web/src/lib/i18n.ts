@@ -41,11 +41,16 @@ export interface Messages {
   pushBody: (score: number, label: string, time: string) => string;
   notifyTitle: string;
   notifyIntro: (place: string) => string;
+  notifyHow: readonly string[];
   notifyHourLabel: string;
   notifyThresholdLabel: string;
   thresholdOptions: Record<'40' | '60' | '75', string>;
   consentText: string;
   privacyLink: string;
+  countingText: string;
+  countingYes: string;
+  countingNo: string;
+  countingSettings: string;
   notifyButton: string;
   notifyWorking: string;
   notifyOn: (place: string, hour: string, threshold: number) => string;
@@ -144,6 +149,11 @@ export const messages: Record<Lang, Messages> = {
     notifyTitle: 'Notify me',
     notifyIntro: (place) =>
       `Every day at the hour you choose, you get a notification if tonight's sunset in ${place} looks good.`,
+    notifyHow: [
+      'Completely free. No account, e-mail or phone number.',
+      'At the hour you pick we check tonight’s sunset, and notify you only if it reaches your score.',
+      'At most one notification a day. Turn it off any time and your record is deleted.',
+    ],
     notifyHourLabel: 'Notify me at',
     notifyThresholdLabel: 'Only when the score is',
     thresholdOptions: {
@@ -154,6 +164,11 @@ export const messages: Record<Lang, Messages> = {
     consentText:
       'I agree that an approximate location (~10 km) is stored so that alerts can be sent. I can turn alerts off at any time, which deletes it.',
     privacyLink: 'Privacy',
+    countingText:
+      'May we keep a random id in your browser to count returning visitors? No name, no cookies.',
+    countingYes: 'Yes',
+    countingNo: 'No',
+    countingSettings: 'Counting preference',
     notifyButton: 'Turn on alerts',
     notifyWorking: 'Turning on…',
     notifyOn: (place, hour, threshold) =>
@@ -255,6 +270,11 @@ export const messages: Record<Lang, Messages> = {
     notifyTitle: 'Bana haber ver',
     notifyIntro: (place) =>
       `Her gün seçtiğin saatte, ${place} için bu akşamki gün batımı güzel görünüyorsa bildirim gelir.`,
+    notifyHow: [
+      'Tamamen ücretsiz. Üyelik, e-posta veya telefon numarası istemiyoruz.',
+      'Seçtiğin saatte bu akşamın gün batımına bakarız, sadece istediğin skora ulaşırsa haber veririz.',
+      'Günde en fazla bir bildirim gelir. İstediğin an kapat, kaydın silinsin.',
+    ],
     notifyHourLabel: 'Bildirim saati',
     notifyThresholdLabel: 'Sadece skor şu kadarsa',
     thresholdOptions: {
@@ -265,6 +285,11 @@ export const messages: Record<Lang, Messages> = {
     consentText:
       'Bildirim gönderilebilmesi için yaklaşık konumumun (~10 km) saklanmasını kabul ediyorum. Bildirimleri istediğim an kapatabilirim; kapatınca silinir.',
     privacyLink: 'Gizlilik',
+    countingText:
+      'Tekrar gelenleri sayabilmek için tarayıcında rastgele bir kimlik saklayalım mı? İsim yok, çerez yok.',
+    countingYes: 'Evet',
+    countingNo: 'Hayır',
+    countingSettings: 'Sayım tercihi',
     notifyButton: 'Bildirimleri aç',
     notifyWorking: 'Açılıyor…',
     notifyOn: (place, hour, threshold) =>

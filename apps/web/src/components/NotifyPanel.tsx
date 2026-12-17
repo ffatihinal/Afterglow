@@ -19,6 +19,7 @@ import {
   type StoredSub,
   type Support,
 } from '@/lib/push-client';
+import { trackSubscribeClick } from '@/lib/analytics';
 import { writeJson } from '@/lib/storage';
 
 interface Props {
@@ -140,10 +141,16 @@ export function NotifyPanel({ t, lang, place, onSubscriptionChange }: Props) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            trackSubscribeClick();
             void turnOn();
           }}
         >
           <p>{t.notifyIntro(place.name)}</p>
+          <ul>
+            {t.notifyHow.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
           <div className="notify-fields">
             <label>
               {t.notifyHourLabel}

@@ -1,4 +1,11 @@
-import type { Db, RatingInput, SubscriptionInput, SubscriptionRow } from '@/server/db';
+import type {
+  AdminStats,
+  Db,
+  RatingInput,
+  TrackedEvent,
+  SubscriptionInput,
+  SubscriptionRow,
+} from '@/server/db';
 
 /**
  * In-memory Db that mirrors the real database's rules (unique endpoint replaced on upsert,
@@ -9,7 +16,27 @@ export class FakeDb implements Db {
   rows: (SubscriptionRow & { manageHash: string; icsHash: string })[] = [];
   ratings: RatingInput[] = [];
   hits = new Map<string, number>();
+  events: TrackedEvent[] = [];
+  counters: { day: string; metric: string; ms: number }[] = [];
+  jobs: Record<string, unknown>[] = [];
+  stats: AdminStats | null = null;
   private next = 1;
+
+  trackEvent(e: TrackedEvent) {
+    this.events.push(e);
+    return Promise.resolve();
+  }
+  bumpCounter(day: string, metric: string, ms: number) {
+    this.counters.push({ day, metric, ms });
+    return Promise.resolve();
+  }
+  addJobRun(summary: Record<string, unknown>) {
+    this.jobs.push(summary);
+    return Promise.resolve();
+  }
+  adminStats() {
+    return this.stats ? Promise.resolve(this.stats) : Promise.reject(new Error('no stats'));
+  }
 
   upsertSubscription(i: SubscriptionInput) {
     this.rows = this.rows.filter((r) => r.endpoint !== i.endpoint);

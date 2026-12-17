@@ -17,6 +17,8 @@ const envSchema = z.object({
   VAPID_PUBLIC_KEY: z.string().regex(/^[A-Za-z0-9_-]{87}$/),
   VAPID_PRIVATE_KEY: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
   VAPID_SUBJECT: z.string().regex(/^(https:\/\/|mailto:)/),
+  /** Opens /admin (≥ 32 chars). Optional: without a valid value the admin API stays off. */
+  ADMIN_TOKEN: z.string().min(32).optional().catch(undefined),
   MAX_SUBSCRIPTIONS: z.coerce.number().int().positive().default(5000),
   SUBSCRIBE_LIMIT_PER_HOUR: z.coerce.number().int().positive().default(10),
 });

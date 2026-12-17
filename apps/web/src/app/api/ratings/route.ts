@@ -2,6 +2,7 @@ import { forecastSunset, getSunsetInfo } from '@afterglow/core';
 import { subscriptionFromRequest } from '@/server/auth';
 import { getContext } from '@/server/context';
 import { fail, jsonNoStore, readJsonBody } from '@/server/http';
+import { measured } from '@/server/metrics';
 import { ratingSchema } from '@/server/schemas';
 
 export const runtime = 'nodejs';
@@ -35,7 +36,9 @@ export async function POST(request: Request) {
 
   let prediction;
   try {
-    prediction = await forecastSunset({ lat: sub.lat, lon: sub.lon, date });
+    prediction = await measured('forecast', () =>
+      forecastSunset({ lat: sub.lat, lon: sub.lon, date }),
+    );
   } catch {
     return fail(502, 'upstream');
   }

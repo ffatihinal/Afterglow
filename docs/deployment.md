@@ -22,6 +22,7 @@ flowchart LR
 | `CRON_SECRET`         | `openssl rand -base64 48` (a separate value)         | Shared by Vercel and GitHub            |
 | `VAPID_PUBLIC_KEY`    | P-256 key pair, see below                            | 87 characters, base64url, public       |
 | `VAPID_PRIVATE_KEY`   | P-256 key pair, see below                            | 43 characters, base64url, secret       |
+| `ADMIN_TOKEN`         | `openssl rand -hex 32`                               | Optional; opens `/admin` (≥ 32 chars)  |
 | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret keys | `sb_secret_…`, not the publishable key |
 
 VAPID key pair with OpenSSL only (no extra tooling):
@@ -48,6 +49,7 @@ rm vapid.pem
    | `SUPABASE_SECRET_KEY` | from step 1                         |
    | `RATE_LIMIT_SALT`     | from step 1                         |
    | `CRON_SECRET`         | from step 1                         |
+   | `ADMIN_TOKEN`         | from step 1 (optional)              |
    | `VAPID_PUBLIC_KEY`    | from step 1                         |
    | `VAPID_PRIVATE_KEY`   | from step 1                         |
    | `VAPID_SUBJECT`       | a contact URL or `mailto:` address  |
@@ -80,6 +82,7 @@ Security is enabled with no policies, so only the server-side secret key can rea
 | `POST /api/cron` without a token                | 401                                                          |
 | `POST /api/cron` with `Authorization: Bearer …` | 200 and a JSON summary (`scanned`, `notified`, …)            |
 | Manual `notify` workflow run                    | green                                                        |
+| `GET /api/admin/stats` without a token          | 401 (503 if `ADMIN_TOKEN` is unset)                          |
 | On a phone: subscribe, send a test notification | notification arrives; unsubscribing deletes the subscription |
 
 On iOS, Web Push works only for sites added to the Home Screen.
