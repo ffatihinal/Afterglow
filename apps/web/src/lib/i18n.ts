@@ -44,7 +44,7 @@ export interface Messages {
   notifyHow: readonly string[];
   notifyHourLabel: string;
   notifyThresholdLabel: string;
-  thresholdOptions: Record<'40' | '60' | '75', string>;
+  thresholdOptions: Record<'48' | '65' | '93', string>;
   consentText: string;
   privacyLink: string;
   countingText: string;
@@ -102,7 +102,13 @@ export const messages: Record<Lang, Messages> = {
       network: 'Could not reach the server. Check your connection.',
     },
     noResults: 'No places found.',
-    labels: { dull: 'Dull', fair: 'Fair', good: 'Good', spectacular: 'Spectacular' },
+    labels: {
+      hidden: 'Not visible',
+      dull: 'Weak',
+      fair: 'Nice',
+      good: 'Very nice',
+      spectacular: 'Legendary',
+    },
     factors: {
       lightPath: 'Western horizon',
       canvas: 'Cloud canvas',
@@ -157,9 +163,9 @@ export const messages: Record<Lang, Messages> = {
     notifyHourLabel: 'Notify me at',
     notifyThresholdLabel: 'Only when the score is',
     thresholdOptions: {
-      '40': 'Fair or better (40+)',
-      '60': 'Good or better (60+)',
-      '75': 'Only spectacular (75+)',
+      '48': 'Nice or better (48+)',
+      '65': 'Very nice or better (65+)',
+      '93': 'Only legendary (93+)',
     },
     consentText:
       'I agree that an approximate location (~10 km) is stored so that alerts can be sent. I can turn alerts off at any time, which deletes it.',
@@ -223,7 +229,13 @@ export const messages: Record<Lang, Messages> = {
       network: 'Sunucuya ulaşılamadı. Bağlantını kontrol et.',
     },
     noResults: 'Yer bulunamadı.',
-    labels: { dull: 'Sönük', fair: 'Fena değil', good: 'İyi', spectacular: 'Muhteşem' },
+    labels: {
+      hidden: 'Görünmüyor',
+      dull: 'Zayıf',
+      fair: 'Güzel',
+      good: 'Çok güzel',
+      spectacular: 'Efsanevi',
+    },
     factors: {
       lightPath: 'Batı ufku',
       canvas: 'Bulut tuvali',
@@ -278,9 +290,9 @@ export const messages: Record<Lang, Messages> = {
     notifyHourLabel: 'Bildirim saati',
     notifyThresholdLabel: 'Sadece skor şu kadarsa',
     thresholdOptions: {
-      '40': 'Fena değil ve üstü (40+)',
-      '60': 'İyi ve üstü (60+)',
-      '75': 'Sadece muhteşem (75+)',
+      '48': 'Güzel ve üstü (48+)',
+      '65': 'Çok güzel ve üstü (65+)',
+      '93': 'Sadece efsanevi (93+)',
     },
     consentText:
       'Bildirim gönderilebilmesi için yaklaşık konumumun (~10 km) saklanmasını kabul ediyorum. Bildirimleri istediğim an kapatabilirim; kapatınca silinir.',

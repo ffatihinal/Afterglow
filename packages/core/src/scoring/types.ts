@@ -1,7 +1,8 @@
 import type { WeatherModel } from '../weather/types.js';
 import type { PrecipState } from './factors.js';
 
-export type ScoreLabel = 'dull' | 'fair' | 'good' | 'spectacular';
+/** `hidden`: the sunset is unlikely to be visible at all. */
+export type ScoreLabel = 'hidden' | 'dull' | 'fair' | 'good' | 'spectacular';
 
 export interface FactorBreakdown {
   /** L — light-path gate, 0–1 */
@@ -52,8 +53,10 @@ export interface Reason {
 }
 
 export interface SunsetScore {
-  /** Ensemble score 0–100 (integer) */
+  /** Ensemble score on the display scale, 0–100 (integer) */
   readonly score: number;
+  /** Ensemble mean of the formula before the display scale (integer); used for calibration. */
+  readonly rawScore: number;
   readonly label: ScoreLabel;
   /** 0–1: agreement between models × share of models with usable data */
   readonly confidence: number;

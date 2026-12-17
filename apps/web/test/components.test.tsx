@@ -51,7 +51,7 @@ describe('ScoreCard', () => {
   it('shows score, label, local sunset time and translated reasons (EN)', () => {
     renderCard('en');
     expect(screen.getByText('82')).toBeTruthy();
-    expect(screen.getByText('Spectacular')).toBeTruthy();
+    expect(screen.getByText('Legendary')).toBeTruthy();
     expect(screen.getByText('Sunset 17:38')).toBeTruthy();
     expect(screen.getByText(messages.en.reasons.light_path_clear)).toBeTruthy();
     expect(screen.getByText(messages.en.reasons.raining)).toBeTruthy();
@@ -59,7 +59,7 @@ describe('ScoreCard', () => {
 
   it('renders in Turkish', () => {
     renderCard('tr');
-    expect(screen.getByText('Muhteşem')).toBeTruthy();
+    expect(screen.getByText('Efsanevi')).toBeTruthy();
     expect(screen.getByText(messages.tr.reasons.raining)).toBeTruthy();
   });
 

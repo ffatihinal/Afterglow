@@ -96,7 +96,7 @@ describe('buildCalendar', () => {
         uid: '2026-12-02-abc@afterglow',
         start: new Date('2026-12-02T13:55:00Z'),
         end: new Date('2026-12-02T15:08:00Z'),
-        summary: '🌅 Gün batımı 78/100 — Muhteşem',
+        summary: '🌅 Gün batımı 78/100 — Efsanevi',
         description: 'Batı ufku açık, tepede ince bulut; batımdan sonra 20 dk bekle',
       },
     ],

@@ -30,7 +30,7 @@ interface Props {
 }
 
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 8); // 08:00 … 19:00
-const THRESHOLDS = ['40', '60', '75'] as const;
+const THRESHOLDS = ['48', '65', '93'] as const;
 const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
 
 /**
@@ -43,7 +43,7 @@ export function NotifyPanel({ t, lang, place, onSubscriptionChange }: Props) {
   const [sub, setSub] = useState<StoredSub | undefined>(undefined);
   const [settings, setSettings] = useState<Settings | undefined>(undefined);
   const [hour, setHour] = useState(12);
-  const [threshold, setThreshold] = useState<(typeof THRESHOLDS)[number]>('60');
+  const [threshold, setThreshold] = useState<(typeof THRESHOLDS)[number]>('65');
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<PushFlowError['code'] | undefined>(undefined);
@@ -208,7 +208,7 @@ export function NotifyPanel({ t, lang, place, onSubscriptionChange }: Props) {
         <div className="notify-on">
           <p>
             ✅{' '}
-            {t.notifyOn(sub.placeName, pad(settings?.notifyHour ?? 12), settings?.threshold ?? 60)}
+            {t.notifyOn(sub.placeName, pad(settings?.notifyHour ?? 12), settings?.threshold ?? 65)}
           </p>
           <p>
             <a className="ghost" href={webcalUrl(sub.icsUrl)}>

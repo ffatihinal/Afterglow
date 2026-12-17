@@ -1,5 +1,6 @@
 'use client';
 
+import { labelFor } from '@afterglow/core';
 import { useEffect, useState } from 'react';
 import type { ForecastDto } from '@/lib/api';
 import { formatDay } from '@/lib/dates';
@@ -83,7 +84,19 @@ export function WeekStrip({ t, lang, lat, lon, days, selected, onSelect }: Props
               >
                 <span className="day-name">{formatDay(d, lang)}</span>
                 <span className="day-score">
-                  {cell.status === 'ready' ? cell.score : cell.status === 'loading' ? '…' : '–'}
+                  {cell.status === 'ready' ? (
+                    labelFor(cell.score) === 'hidden' ? (
+                      <span role="img" aria-label={t.labels.hidden} title={t.labels.hidden}>
+                        ☁️
+                      </span>
+                    ) : (
+                      cell.score
+                    )
+                  ) : cell.status === 'loading' ? (
+                    '…'
+                  ) : (
+                    '–'
+                  )}
                 </span>
               </button>
             </li>

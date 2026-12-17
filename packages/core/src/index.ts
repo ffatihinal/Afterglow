@@ -8,5 +8,6 @@ export * from './weather/open-meteo.js';
 export * from './scoring/types.js';
 export * from './scoring/weights.js';
 export * from './scoring/factors.js';
+export * from './scoring/scale.js';
 export * from './scoring/score.js';
 export * from './forecast.js';

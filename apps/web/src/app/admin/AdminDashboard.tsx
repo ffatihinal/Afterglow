@@ -180,7 +180,7 @@ function Dashboard({ stats, services }: Data) {
 
       <h2>Kullanıcı puanları</h2>
       <Table
-        head={['Verilen puan (1–5)', 'Adet', 'Bizim ortalama skorumuz']}
+        head={['Verilen puan (1–5)', 'Adet', 'Ortalama ham skorumuz']}
         rows={stats.ratings.map((r) => [r.rating, r.n, r.avgScore])}
       />
     </>

@@ -81,7 +81,7 @@ test('shows the score, reasons, factors, map and a 7-day strip', async ({ page }
   await mockNetwork(page);
   await page.goto('/');
   await expect(page.locator('.score-number')).toHaveText('82');
-  await expect(page.locator('.score-label')).toHaveText('Spectacular');
+  await expect(page.locator('.score-label')).toHaveText('Legendary');
   await expect(page.getByText('The western horizon is clear', { exact: false })).toBeVisible();
   await expect(page.getByRole('meter')).toHaveCount(5);
   await expect(page.locator('.maplibregl-canvas')).toHaveCount(1);
@@ -92,10 +92,10 @@ test('language switch translates the page and is remembered after reload', async
   await mockNetwork(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'TR' }).click();
-  await expect(page.locator('.score-label')).toHaveText('Muhteşem');
+  await expect(page.locator('.score-label')).toHaveText('Efsanevi');
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
   await page.reload();
-  await expect(page.locator('.score-label')).toHaveText('Muhteşem');
+  await expect(page.locator('.score-label')).toHaveText('Efsanevi');
 });
 
 test('searching a place and choosing it reloads the forecast for those coordinates', async ({

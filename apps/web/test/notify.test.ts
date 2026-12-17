@@ -78,7 +78,7 @@ describe('runNotifications', () => {
     const { d, sends } = deps(db);
     const s = await runNotifications(d);
     expect(s).toMatchObject({ scanned: 1, due: 1, notified: 1 });
-    expect(sends[0]?.body).toBe('Muhteşem (80/100) · Gün batımı 17:38');
+    expect(sends[0]?.body).toBe('Efsanevi (80/100) · Gün batımı 17:38');
     expect(sends[0]?.body).not.toMatch(/41|29|İstanbul/);
   });
 
@@ -240,7 +240,7 @@ describe('buildPayload', () => {
       '2026-12-02',
       NOON_IST,
     );
-    expect(p.body).toBe('Spectacular (77/100) · Sunset 17:38');
+    expect(p.body).toBe('Legendary (77/100) · Sunset 17:38');
     expect(p.ttl).toBe(Math.floor((Date.parse(SUNSET) - NOON_IST.getTime()) / 1000));
     expect(p.tag).toBe('sunset-2026-12-02');
   });
