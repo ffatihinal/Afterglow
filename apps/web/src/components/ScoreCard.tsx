@@ -50,8 +50,11 @@ export function ScoreCard({ forecast, t, lang, timezone, placeName, dayLabel }: 
         <p className="card-sun">{t.sunsetAt(time(forecast.sunsetIso))}</p>
       </header>
 
-      <div className="card-score" aria-label={t.scoreOutOf(forecast.score)}>
-        <span className="score-number">{forecast.score}</span>
+      <div
+        className="card-score"
+        aria-label={forecast.label === 'hidden' ? t.labels.hidden : t.scoreOutOf(forecast.score)}
+      >
+        {forecast.label !== 'hidden' && <span className="score-number">{forecast.score}</span>}
         <span className="score-label">{t.labels[forecast.label]}</span>
       </div>
 

@@ -28,9 +28,9 @@ const codes = (s: Parameters<typeof snapshot>[0]) => score(s).reasons.map((r) =>
 /* Physical scenarios: the behaviour we *expect* from the literature. */
 /* ------------------------------------------------------------------ */
 describe('scenarios', () => {
-  it('cloudless sky → a pleasant but plain "fair" sunset', () => {
+  it('cloudless sky → better than most visible evenings, but not legendary', () => {
     const r = score({});
-    expect(r.label).toBe('fair');
+    expect(r.label).toBe('good');
     expect(codes({})).toContain('clear_sky');
   });
 
@@ -42,9 +42,9 @@ describe('scenarios', () => {
     );
   });
 
-  it('same canvas but low cloud along the western light path → dull', () => {
+  it('same canvas but low cloud along the western light path → not visible', () => {
     const r = score({ near: { cloudMid: 30, cloudHigh: 30 }, far: { cloudLow: 100 } });
-    expect(r.label).toBe('dull');
+    expect(r.label).toBe('hidden');
     expect(r.reasons[0]?.code).toBe('light_path_blocked');
   });
 
@@ -53,20 +53,21 @@ describe('scenarios', () => {
       near: { cloudLow: 100, cloudMid: 100 },
       far: { cloudLow: 100, cloudMid: 100 },
     });
-    expect(r.score).toBeLessThan(5);
+    expect(r.score).toBeLessThan(10);
+    expect(r.label).toBe('hidden');
   });
 
   it('rain at sunset is flagged and scores below the dry equivalent', () => {
-    const dry = score({ near: { cloudHigh: 40 } }).score;
+    const dry = score({ near: { cloudHigh: 40 } }).rawScore;
     const wet = score({ near: { cloudHigh: 40 }, observer: { precipMm: 2 } });
-    expect(wet.score).toBeLessThan(dry);
+    expect(wet.rawScore).toBeLessThan(dry);
     expect(wet.reasons[0]?.code).toBe('raining');
   });
 
   it('rain that stopped before sunset is a bonus', () => {
-    const dry = score({ near: { cloudHigh: 40 } }).score;
+    const dry = score({ near: { cloudHigh: 40 } }).rawScore;
     const clearing = score({ near: { cloudHigh: 40 }, observer: { recentPrecipMm: 4 } });
-    expect(clearing.score).toBeGreaterThan(dry);
+    expect(clearing.rawScore).toBeGreaterThan(dry);
     expect(clearing.reasons.map((r) => r.code)).toContain('clean_air_after_rain');
   });
 
@@ -269,7 +270,9 @@ describe('ensemble', () => {
 
 describe('factor functions', () => {
   it('labelFor thresholds', () => {
-    expect([0, 24, 25, 49, 50, 74, 75, 100].map(labelFor)).toEqual([
+    expect([0, 29, 30, 47, 48, 64, 65, 92, 93, 100].map(labelFor)).toEqual([
+      'hidden',
+      'hidden',
       'dull',
       'dull',
       'fair',

@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     subscriptionId: sub.id,
     localDate: date,
     rating,
-    score: prediction.result.score,
+    score: prediction.result.rawScore,
     factors: { ...prediction.result.factors, confidence: prediction.result.confidence },
     lat: sub.lat,
     lon: sub.lon,

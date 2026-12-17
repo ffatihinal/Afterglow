@@ -2,7 +2,7 @@
 
 > Status: **v0.1 — heuristic priors.** Every tunable number lives in
 > [`packages/core/src/scoring/weights.ts`](../packages/core/src/scoring/weights.ts) and is expected to
-> change once user ratings exist (see §7).
+> change once user ratings exist (see §9).
 
 ## 1. What makes a sunset memorable?
 
@@ -96,9 +96,9 @@ $$\text{score} = 100 \cdot L \cdot (1 - O) \cdot (0.7\,C + 0.2\,A + 0.1\,P)$$
 - **Gates multiply, qualities add.** A blocked horizon should zero the score no matter how
   pretty the canvas is. Among the qualities, a good canvas can partly make up for slight haze.
 - The blend weights sum to 1, so a perfect day scores exactly 100 (asserted in tests).
-- Labels: `< 25 dull`, `< 50 fair`, `< 75 good`, `≥ 75 spectacular`.
+- This is the **raw** score. What people see is rescaled (§6).
 
-Reference scenarios (clean air, from the test suite):
+Reference scenarios, raw scale (clean air, from the test suite):
 
 | Scenario                       | Score |
 | ------------------------------ | ----: |
@@ -108,16 +108,42 @@ Reference scenarios (clean air, from the test suite):
 | ~50 % cirrus, 40 % low west    |    55 |
 | Thick mid overcast             |    24 |
 
-## 6. Ensemble and confidence
+## 6. Display scale
 
-Each model is scored separately. The final score is their mean, and
+Raw scores bunch up: over one year of Istanbul backtest (ending 2026-12-17) the 245 evenings with
+a visible sunset (`L·(1−O) ≥ 0.35`, not raining) had a median of 44, a 90th percentile of 55 and a
+maximum of 75. A very good evening therefore read as "about half". The shown score is instead a
+percentile among visible evenings:
+
+$$\text{shown} = 30 + 70 \cdot F(\text{raw})$$
+
+where $F$ is the share of those evenings below `raw`. Below the lowest visible value (17) it is
+$30 \cdot \text{raw}/17$. The curve is stored as knots in
+[`scoring/scale.ts`](../packages/core/src/scoring/scale.ts); above raw 68, where data is sparse, it
+rises linearly to 100. It is strictly increasing, so the order of evenings never changes. The floor
+of 30 is the one chosen constant.
+
+| Raw   | 28  | 44  | 49  | 52  | 55  | 68  |
+| ----- | --- | --- | --- | --- | --- | --- |
+| Shown | 38  | 63  | 84  | 89  | 93  | 99  |
+
+Labels: `< 30` not visible, `< 48` weak, `< 65` nice, `< 93` very nice, `≥ 93` legendary (roughly
+the best 10 % of visible evenings).
+
+Ratings are stored with the raw score, so calibration data does not depend on this curve. After any
+change to the weights, regenerate the knots from the `raw` column of `pnpm backtest --days 365`.
+The curve rests on one year of one city.
+
+## 7. Ensemble and confidence
+
+Each model is scored separately. The final raw score is their mean (then rescaled), and
 
 $$\text{confidence} = \text{clamp}(1 - \sigma/30) \cdot \frac{\text{usable models}}{\text{models}}$$
 
 Disagreement (σ ≥ 15) is surfaced to the user as a reason (`models_disagree`) rather than
 hidden.
 
-## 7. Invariants (property-based tests)
+## 8. Invariants (property-based tests)
 
 These must hold for _any_ input, and fast-check generates thousands of random skies to check
 them:
@@ -129,14 +155,14 @@ them:
 5. More aerosol never raises the clarity factor.
 6. The ensemble score lies between the lowest and highest model score.
 
-## 8. Calibration (planned)
+## 9. Calibration (planned)
 
 After sunset, users rate what they saw (1–5). Each rating is stored with its factor vector
 (L, C, O, A, P, coverage, blockage). Once ~200 ratings exist, an ordinal logistic regression
 re-fits the weights, and the backtest (`pnpm backtest`) compares the old and new weights on the
 same days before a change ships.
 
-## 9. Known limitations
+## 10. Known limitations
 
 - Model cloud fractions are grid-cell averages (9–25 km). A small clear slot on the horizon can
   be invisible to them.

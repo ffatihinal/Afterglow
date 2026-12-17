@@ -11,6 +11,7 @@ import {
   precipState,
 } from './factors.js';
 import type { FactorBreakdown, ModelScore, Reason, ScoreLabel, SunsetScore } from './types.js';
+import { toDisplayScore } from './scale.js';
 import { DEFAULT_WEIGHTS, type ScoringWeights } from './weights.js';
 
 /** Used when the far points have no data: assume a half-blocked path rather than a perfect one. */
@@ -31,7 +32,7 @@ export function combine(
   return 100 * clamp(f.lightPath * (1 - f.overhead) * quality);
 }
 
-/** Score one model's snapshot. Returns null if the observer point has no cloud data. */
+/** Score one model's snapshot on the raw formula scale. Returns null if the observer point has no cloud data. */
 export function scoreSnapshot(
   snapshot: ModelSnapshot,
   air: AirQuality,
@@ -58,10 +59,12 @@ export function scoreSnapshot(
   return { model: snapshot.model, score: combine(factors, w), factors };
 }
 
+/** Label for a score on the display scale. */
 export function labelFor(score: number): ScoreLabel {
-  if (score < 25) return 'dull';
-  if (score < 50) return 'fair';
-  if (score < 75) return 'good';
+  if (score < 30) return 'hidden';
+  if (score < 48) return 'dull';
+  if (score < 65) return 'fair';
+  if (score < 93) return 'good';
   return 'spectacular';
 }
 
@@ -139,15 +142,18 @@ export function scoreEnsemble(
   const spread = stdDev(scores);
   const availability = perModel.length / snapshots.length;
   const confidence = clamp(1 - spread / 30) * availability;
-  const score = Math.round(mean(scores));
+  // Average first, then rescale: the scale is monotonic, so the order of evenings is unchanged.
+  const raw = mean(scores);
+  const score = Math.round(toDisplayScore(raw));
   const factors = averageFactors(perModel);
 
   return {
     score,
+    rawScore: Math.round(raw),
     label: labelFor(score),
     confidence: Math.round(confidence * 100) / 100,
     factors,
-    perModel,
+    perModel: perModel.map((m) => ({ ...m, score: toDisplayScore(m.score) })),
     reasons: explain(factors, { disagree: spread >= 15, aerosolKnown: air.aod !== null }),
   };
 }

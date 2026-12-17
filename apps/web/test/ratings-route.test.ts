@@ -55,7 +55,7 @@ beforeEach(async () => {
     lang: 'tr',
   });
   forecastSunset.mockReset().mockResolvedValue({
-    result: { score: 72, confidence: 0.8, factors: { lightPath: 0.9, canvas: 1 } },
+    result: { score: 88, rawScore: 72, confidence: 0.8, factors: { lightPath: 0.9, canvas: 1 } },
   });
 });
 afterEach(() => {

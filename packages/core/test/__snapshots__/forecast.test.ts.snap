@@ -17,6 +17,6 @@ exports[`forecastSunset (end-to-end on recorded data) > produces a complete, exp
       "effect": "negative",
     },
   ],
-  "score": 17,
+  "score": 30,
 }
 `;
