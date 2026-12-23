@@ -12,9 +12,10 @@ interface Data {
 const KEY = 'afterglow.admin';
 
 const ERRORS: Record<number, string> = {
-  401: 'Anahtar yanlış.',
+  401: 'Şifre yanlış.',
+  429: 'Çok fazla deneme. Bir saat sonra tekrar dene.',
   502: 'Veritabanı okunamadı. 0003 numaralı migration çalıştırıldı mı?',
-  503: 'ADMIN_TOKEN ayarlanmamış (en az 32 karakter olmalı).',
+  503: 'ADMIN_TOKEN ayarlanmamış (en az 8 karakter olmalı).',
 };
 
 const METRICS: Record<string, string> = {
@@ -231,7 +232,7 @@ export function AdminDashboard() {
         }}
       >
         <label>
-          Anahtar{' '}
+          Şifre{' '}
           <input
             type="password"
             autoComplete="current-password"
