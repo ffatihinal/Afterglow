@@ -22,7 +22,7 @@ flowchart LR
 | `CRON_SECRET`         | `openssl rand -base64 48` (a separate value)         | Shared by Vercel and GitHub            |
 | `VAPID_PUBLIC_KEY`    | P-256 key pair, see below                            | 87 characters, base64url, public       |
 | `VAPID_PRIVATE_KEY`   | P-256 key pair, see below                            | 43 characters, base64url, secret       |
-| `ADMIN_TOKEN`         | `openssl rand -hex 32`                               | Optional; opens `/admin` (≥ 32 chars)  |
+| `ADMIN_TOKEN`         | `openssl rand -hex 32`                               | Optional; opens `/admin` (≥ 8 chars)   |
 | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret keys | `sb_secret_…`, not the publishable key |
 
 VAPID key pair with OpenSSL only (no extra tooling):

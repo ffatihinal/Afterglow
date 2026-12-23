@@ -97,6 +97,13 @@ describe('GET /api/admin/stats', () => {
     expect((await get(ADMIN_TOKEN)).status).toBe(200);
   });
 
+  it('stops guessing after too many attempts, even with the right password', async () => {
+    db.stats = stats;
+    for (let i = 0; i < 20; i++) expect((await get('wrong-guess')).status).toBe(401);
+    expect((await get('wrong-guess')).status).toBe(429);
+    expect((await get(ADMIN_TOKEN)).status).toBe(429);
+  });
+
   it('is off without a configured token', async () => {
     adminToken = undefined;
     expect((await get(ADMIN_TOKEN)).status).toBe(503);
