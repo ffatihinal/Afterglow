@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /** Attempts per IP and hour, counted before the password is compared, so guessing is capped. */
-export const ADMIN_ATTEMPTS_PER_HOUR = 20;
+const ADMIN_ATTEMPTS_PER_HOUR = 20;
 
 /** Admin statistics (threat model T15): Bearer ADMIN_TOKEN, compared in constant time. */
 export async function GET(request: Request) {
